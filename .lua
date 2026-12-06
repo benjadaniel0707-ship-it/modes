@@ -10,7 +10,7 @@ local cam = workspace.CurrentCamera
 local RAW = {
 	Run  = "77006192486785",   -- COMIC RUN
 	Idle = "100560542426315",  -- Terrified Scared Shaking Sit
-	Jump = "87070934644361",   -- Slow Backflip Jumps
+	Jump = "98768793881080",   -- Jump Twirl
 }
 
 -- ========= VARIABLES =========
