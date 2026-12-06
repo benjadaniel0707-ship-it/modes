@@ -13,7 +13,7 @@ local RAW = {
 	Jump     = "98768793881080",   -- Jump Twirl
 	FlyIdle  = "76361248833307",   -- Godly Aura fly pose idle
 	FlyMove  = "140572381704161",  -- Flying Superhero
-	Land     = "86617727183442",   -- Slow Mo Backflip (aterrizaje)
+	Land     = "87401804417010",   -- Backflip (aterrizaje)
 }
 
 -- ========= VARIABLES =========
