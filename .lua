@@ -1,4 +1,4 @@
---// ANIMACIONES ÚNICAS GUI (v3)
+--// ANIMACIONES ÚNICAS GUI (v4) - v3 + emotes al Subir / Bajar volando
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
@@ -14,6 +14,8 @@ local RAW = {
 	FlyIdle  = "76361248833307",   -- Godly Aura fly pose idle
 	FlyMove  = "140572381704161",  -- Flying Superhero
 	Land     = "86617727183442",   -- Slow Mo Backflip (aterrizaje)
+	FlyUp    = "106522459211648",  -- Superhero (al subir)
+	FlyDown  = "104242456723906",  -- Anime Falling Down Pose v2 (al bajar)
 }
 
 -- ========= VARIABLES =========
@@ -72,7 +74,7 @@ local function play(name)
 	end
 end
 
-local LOOPED = { Run = true, Idle = true, FlyIdle = true, FlyMove = true }
+local LOOPED = { Run = true, Idle = true, FlyIdle = true, FlyMove = true, FlyUp = true, FlyDown = true }
 
 local function setupCharacter(c)
 	char = c
@@ -114,7 +116,7 @@ if not okParent or not gui.Parent then gui.Parent = lp:WaitForChild("PlayerGui")
 
 local GREEN = Color3.fromRGB(40, 190, 90)
 local DARK = Color3.fromRGB(18, 40, 26)
-local FULL_H = 245
+local FULL_H = 262
 
 local main = Instance.new("Frame")
 main.Size = UDim2.new(0, 260, 0, FULL_H)
@@ -253,7 +255,7 @@ downBtn.Text = "▼ Bajar"
 downBtn.Parent = content
 
 local hint = Instance.new("TextLabel")
-hint.Size = UDim2.new(1, -20, 0, 55)
+hint.Size = UDim2.new(1, -20, 0, 72)
 hint.Position = UDim2.new(0, 10, 0, 168)
 hint.BackgroundTransparency = 1
 hint.Text = "Cargando animaciones..."
@@ -268,6 +270,7 @@ updateLoadedLabel = function()
 	local function m(n, label) return label .. (loaded[n] and " ✓" or " ✗") end
 	hint.Text = m("Run", "Correr") .. "  " .. m("Idle", "Quieto") .. "  " .. m("Jump", "Salto") ..
 		"\n" .. m("FlyIdle", "Vuelo quieto") .. "  " .. m("FlyMove", "Vuelo") .. "  " .. m("Land", "Aterrizaje") ..
+		"\n" .. m("FlyUp", "Subir") .. "  " .. m("FlyDown", "Bajar") ..
 		"\nPC: Espacio = subir, Ctrl = bajar"
 end
 
@@ -440,7 +443,15 @@ connect(RunService.RenderStepped, function()
 	local airborne = (state == Enum.HumanoidStateType.Freefall or state == Enum.HumanoidStateType.Jumping)
 	local desired
 	if flying then
-		desired = moving and "FlyMove" or "FlyIdle"
+		local goingUp = upHeld or UIS:IsKeyDown(Enum.KeyCode.Space)
+		local goingDown = downHeld or UIS:IsKeyDown(Enum.KeyCode.LeftControl)
+		if goingUp and not goingDown then
+			desired = "FlyUp"
+		elseif goingDown and not goingUp then
+			desired = "FlyDown"
+		else
+			desired = moving and "FlyMove" or "FlyIdle"
+		end
 	elseif airborne then
 		desired = "Jump"
 	elseif moving then
