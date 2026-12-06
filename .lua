@@ -1,4 +1,4 @@
---// ANIMACIONES ÚNICAS GUI (v2)
+--// ANIMACIONES ÚNICAS GUI (v3)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
@@ -8,9 +8,12 @@ local cam = workspace.CurrentCamera
 
 -- ========= IDs DEL CATÁLOGO =========
 local RAW = {
-	Run  = "77006192486785",   -- COMIC RUN
-	Idle = "100560542426315",  -- Terrified Scared Shaking Sit
-	Jump = "98768793881080",   -- Jump Twirl
+	Run      = "77006192486785",   -- COMIC RUN
+	Idle     = "100560542426315",  -- Terrified Scared Shaking Sit
+	Jump     = "98768793881080",   -- Jump Twirl
+	FlyIdle  = "76361248833307",   -- Godly Aura fly pose idle
+	FlyMove  = "140572381704161",  -- Flying Superhero
+	Land     = "86617727183442",   -- Slow Mo Backflip (aterrizaje)
 }
 
 -- ========= VARIABLES =========
@@ -19,11 +22,16 @@ local char, hum, root, animator
 local tracks, loaded, resolved = {}, {}, {}
 local current = nil
 local flying = false
+local landing, landEnd = false, 0
+local flyStart = 0
 local bv, bg
 local flySpeed = 60
 local upHeld, downHeld = false, false
 local closed = false
 local updateLoadedLabel = function() end
+
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
 local function connect(signal, fn)
 	local c = signal:Connect(fn)
@@ -64,14 +72,18 @@ local function play(name)
 	end
 end
 
+local LOOPED = { Run = true, Idle = true, FlyIdle = true, FlyMove = true }
+
 local function setupCharacter(c)
 	char = c
 	hum = c:WaitForChild("Humanoid")
 	root = c:WaitForChild("HumanoidRootPart")
 	animator = hum:WaitForChild("Animator")
 	flying = false
+	landing = false
 	current = nil
 	tracks, loaded = {}, {}
+	rayParams.FilterDescendantsInstances = { char }
 
 	for name, id in pairs(RAW) do
 		resolved[name] = resolved[name] or resolveId(id)
@@ -85,8 +97,7 @@ local function setupCharacter(c)
 				local s = os.clock()
 				while t.Length == 0 and os.clock() - s < 6 do task.wait(0.1) end
 				loaded[name] = t.Length > 0
-				if name == "Run" or name == "Idle" then t.Looped = true end
-				if name == "Jump" then t.Looped = false end
+				t.Looped = LOOPED[name] or false
 				updateLoadedLabel()
 			end)
 		end
@@ -103,9 +114,10 @@ if not okParent or not gui.Parent then gui.Parent = lp:WaitForChild("PlayerGui")
 
 local GREEN = Color3.fromRGB(40, 190, 90)
 local DARK = Color3.fromRGB(18, 40, 26)
+local FULL_H = 245
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 260, 0, 225)
+main.Size = UDim2.new(0, 260, 0, FULL_H)
 main.Position = UDim2.new(0.5, -130, 0.35, 0)
 main.BackgroundColor3 = DARK
 main.BorderSizePixel = 0
@@ -241,7 +253,7 @@ downBtn.Text = "▼ Bajar"
 downBtn.Parent = content
 
 local hint = Instance.new("TextLabel")
-hint.Size = UDim2.new(1, -20, 0, 40)
+hint.Size = UDim2.new(1, -20, 0, 55)
 hint.Position = UDim2.new(0, 10, 0, 168)
 hint.BackgroundTransparency = 1
 hint.Text = "Cargando animaciones..."
@@ -249,11 +261,13 @@ hint.TextColor3 = Color3.fromRGB(150, 210, 170)
 hint.Font = Enum.Font.Gotham
 hint.TextSize = 11
 hint.TextWrapped = true
+hint.TextYAlignment = Enum.TextYAlignment.Top
 hint.Parent = content
 
 updateLoadedLabel = function()
-	local function m(n) return n .. (loaded[n] and " ✓" or " ✗") end
-	hint.Text = "Cargadas: " .. m("Run") .. "  " .. m("Idle") .. "  " .. m("Jump") ..
+	local function m(n, label) return label .. (loaded[n] and " ✓" or " ✗") end
+	hint.Text = m("Run", "Correr") .. "  " .. m("Idle", "Quieto") .. "  " .. m("Jump", "Salto") ..
+		"\n" .. m("FlyIdle", "Vuelo quieto") .. "  " .. m("FlyMove", "Vuelo") .. "  " .. m("Land", "Aterrizaje") ..
 		"\nPC: Espacio = subir, Ctrl = bajar"
 end
 
@@ -327,8 +341,9 @@ local function stopFly()
 end
 
 local function startFly()
-	if not (hum and root) then return end
+	if not (hum and root) or landing then return end
 	flying = true
+	flyStart = os.clock()
 	hum.PlatformStand = true
 	bv = Instance.new("BodyVelocity")
 	bv.MaxForce = Vector3.new(1e9, 1e9, 1e9)
@@ -343,6 +358,17 @@ local function startFly()
 	flyBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 100)
 end
 
+-- aterrizaje automático: termina el fly y hace el emote de aterrizaje
+local function doLand()
+	if landing then return end
+	stopFly()
+	landing = true
+	local t = tracks.Land
+	local len = (t and loaded.Land and t.Length > 0) and t.Length or 0.1
+	landEnd = os.clock() + len
+	play("Land")
+end
+
 connect(flyBtn.MouseButton1Click, function()
 	if flying then stopFly() else startFly() end
 end)
@@ -352,7 +378,7 @@ local minimized = false
 connect(minBtn.MouseButton1Click, function()
 	minimized = not minimized
 	content.Visible = not minimized
-	main.Size = minimized and UDim2.new(0, 260, 0, 30) or UDim2.new(0, 260, 0, 225)
+	main.Size = minimized and UDim2.new(0, 260, 0, 30) or UDim2.new(0, 260, 0, FULL_H)
 	minBtn.Text = minimized and "+" or "-"
 end)
 
@@ -367,6 +393,17 @@ end)
 -- ========= LOOP PRINCIPAL =========
 connect(RunService.RenderStepped, function()
 	if closed or not (hum and root and hum.Parent) then return end
+
+	-- aterrizando: se reproduce el emote completo
+	if landing then
+		if os.clock() >= landEnd then
+			landing = false
+		else
+			play("Land")
+			status.Text = "Animación: Land"
+			return
+		end
+	end
 
 	local moving = hum.MoveDirection.Magnitude > 0.1
 
@@ -387,13 +424,23 @@ connect(RunService.RenderStepped, function()
 		bv.Velocity = dir * flySpeed
 		bg.CFrame = cam.CFrame
 		moving = dir.Magnitude > 0.1
+
+		-- detectar suelo al ir hacia abajo
+		if dir.Y < -0.05 and os.clock() - flyStart > 0.6 then
+			local reach = 6 + flySpeed * 0.03
+			local hit = workspace:Raycast(root.Position, Vector3.new(0, -reach, 0), rayParams)
+			if hit then
+				doLand()
+				return
+			end
+		end
 	end
 
 	local state = hum:GetState()
 	local airborne = (state == Enum.HumanoidStateType.Freefall or state == Enum.HumanoidStateType.Jumping)
 	local desired
 	if flying then
-		desired = moving and "Run" or "Idle"
+		desired = moving and "FlyMove" or "FlyIdle"
 	elseif airborne then
 		desired = "Jump"
 	elseif moving then
