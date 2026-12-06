@@ -1,7 +1,9 @@
---// ANIMACIONES ÚNICAS GUI (v4) - v3 + emotes al Subir / Bajar volando
+--// ANIMACIONES ÚNICAS GUI (v5)
+--// v4 + emote Superman al bajar + SÚPER VELOCIDAD (pack Flash Speedster)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
+local AssetService = game:GetService("AssetService")
 
 local lp = Players.LocalPlayer
 local cam = workspace.CurrentCamera
@@ -15,8 +17,10 @@ local RAW = {
 	FlyMove  = "140572381704161",  -- Flying Superhero
 	Land     = "86617727183442",   -- Slow Mo Backflip (aterrizaje)
 	FlyUp    = "106522459211648",  -- Superhero (al subir)
-	FlyDown  = "104242456723906",  -- Anime Falling Down Pose v2 (al bajar)
+	FlyDown  = "75576999498235",   -- Superman (al bajar)
 }
+
+local FLASH_BUNDLE = 278807815842060 -- Flash Speedster Animation Pack
 
 -- ========= VARIABLES =========
 local conns = {}
@@ -31,6 +35,13 @@ local flySpeed = 60
 local upHeld, downHeld = false, false
 local closed = false
 local updateLoadedLabel = function() end
+
+-- súper velocidad
+local speedOn = false
+local runSpeed = 100
+local origWalk = 16
+local packIds = nil      -- { Run=, Idle=, Jump=, Fall= } (AnimationId reales del pack)
+local packBusy = false
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -55,6 +66,54 @@ local function resolveId(id)
 	return "rbxassetid://" .. id
 end
 
+-- ========= PACK FLASH SPEEDSTER (bundle) =========
+local function categorize(str)
+	str = string.lower(str or "")
+	if str:find("run") then return "SRun" end
+	if str:find("walk") then return "SWalk" end
+	if str:find("jump") then return "SJump" end
+	if str:find("fall") then return "SFall" end
+	if str:find("idle") then return "SIdle" end
+	return nil
+end
+
+local function ensurePack()
+	if packIds or packBusy then
+		while packBusy do task.wait(0.1) end
+		return
+	end
+	packBusy = true
+	local ids = {}
+	local ok, details = pcall(function()
+		return AssetService:GetBundleDetailsAsync(FLASH_BUNDLE)
+	end)
+	if ok and details and details.Items then
+		for _, item in ipairs(details.Items) do
+			if item.Type == "Asset" then
+				local ok2, objs = pcall(function()
+					return game:GetObjects("rbxassetid://" .. item.Id)
+				end)
+				if ok2 and objs and objs[1] then
+					local list = objs[1]:GetDescendants()
+					table.insert(list, objs[1])
+					for _, d in ipairs(list) do
+						if d:IsA("Animation") then
+							local key = categorize(d.Parent and d.Parent.Name) or categorize(d.Name) or categorize(item.Name)
+							if key and not ids[key] then
+								ids[key] = d.AnimationId
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	if not ids.SRun and ids.SWalk then ids.SRun = ids.SWalk end
+	ids.SWalk = nil
+	packIds = ids
+	packBusy = false
+end
+
 -- ========= ANIMACIONES AUTOMÁTICAS =========
 local function stopAll()
 	for _, t in pairs(tracks) do
@@ -74,7 +133,27 @@ local function play(name)
 	end
 end
 
-local LOOPED = { Run = true, Idle = true, FlyIdle = true, FlyMove = true, FlyUp = true, FlyDown = true }
+local LOOPED = {
+	Run = true, Idle = true, FlyIdle = true, FlyMove = true, FlyUp = true, FlyDown = true,
+	SRun = true, SIdle = true, SFall = true,
+}
+
+local function loadTrack(name, animId)
+	local a = Instance.new("Animation")
+	a.AnimationId = animId
+	local ok, t = pcall(function() return animator:LoadAnimation(a) end)
+	if ok and t then
+		t.Priority = Enum.AnimationPriority.Action4
+		tracks[name] = t
+		task.spawn(function()
+			local s = os.clock()
+			while t.Length == 0 and os.clock() - s < 6 do task.wait(0.1) end
+			loaded[name] = t.Length > 0
+			t.Looped = LOOPED[name] or false
+			updateLoadedLabel()
+		end)
+	end
+end
 
 local function setupCharacter(c)
 	char = c
@@ -87,23 +166,26 @@ local function setupCharacter(c)
 	tracks, loaded = {}, {}
 	rayParams.FilterDescendantsInstances = { char }
 
+	if speedOn then
+		origWalk = 16
+		hum.WalkSpeed = runSpeed
+	end
+
 	for name, id in pairs(RAW) do
 		resolved[name] = resolved[name] or resolveId(id)
-		local a = Instance.new("Animation")
-		a.AnimationId = resolved[name]
-		local ok, t = pcall(function() return animator:LoadAnimation(a) end)
-		if ok and t then
-			t.Priority = Enum.AnimationPriority.Action4
-			tracks[name] = t
-			task.spawn(function()
-				local s = os.clock()
-				while t.Length == 0 and os.clock() - s < 6 do task.wait(0.1) end
-				loaded[name] = t.Length > 0
-				t.Looped = LOOPED[name] or false
-				updateLoadedLabel()
-			end)
-		end
+		loadTrack(name, resolved[name])
 	end
+
+	-- pack Flash Speedster
+	local myAnimator = animator
+	task.spawn(function()
+		ensurePack()
+		if animator ~= myAnimator then return end
+		for name, id in pairs(packIds or {}) do
+			loadTrack(name, id)
+		end
+		updateLoadedLabel()
+	end)
 end
 
 -- ========= GUI =========
@@ -116,11 +198,12 @@ if not okParent or not gui.Parent then gui.Parent = lp:WaitForChild("PlayerGui")
 
 local GREEN = Color3.fromRGB(40, 190, 90)
 local DARK = Color3.fromRGB(18, 40, 26)
-local FULL_H = 262
+local BTN = Color3.fromRGB(30, 140, 70)
+local FULL_H = 385
 
 local main = Instance.new("Frame")
 main.Size = UDim2.new(0, 260, 0, FULL_H)
-main.Position = UDim2.new(0.5, -130, 0.35, 0)
+main.Position = UDim2.new(0.5, -130, 0.3, 0)
 main.BackgroundColor3 = DARK
 main.BorderSizePixel = 0
 main.ClipsDescendants = true
@@ -171,21 +254,26 @@ content.Position = UDim2.new(0, 0, 0, 30)
 content.BackgroundTransparency = 1
 content.Parent = main
 
-local status = Instance.new("TextLabel")
-status.Size = UDim2.new(1, -20, 0, 20)
-status.Position = UDim2.new(0, 10, 0, 8)
-status.BackgroundTransparency = 1
-status.Text = "Animación: ---"
-status.TextColor3 = Color3.fromRGB(180, 255, 200)
-status.Font = Enum.Font.Gotham
-status.TextSize = 13
-status.TextXAlignment = Enum.TextXAlignment.Left
-status.Parent = content
+local function makeLabel(text, y, h, size, color)
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.new(1, -20, 0, h)
+	l.Position = UDim2.new(0, 10, 0, y)
+	l.BackgroundTransparency = 1
+	l.Text = text
+	l.TextColor3 = color or Color3.new(1, 1, 1)
+	l.Font = Enum.Font.Gotham
+	l.TextSize = size
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.Parent = content
+	return l
+end
+
+local status = makeLabel("Animación: ---", 8, 20, 13, Color3.fromRGB(180, 255, 200))
 
 local flyBtn = Instance.new("TextButton")
 flyBtn.Size = UDim2.new(1, -20, 0, 32)
 flyBtn.Position = UDim2.new(0, 10, 0, 34)
-flyBtn.BackgroundColor3 = Color3.fromRGB(30, 140, 70)
+flyBtn.BackgroundColor3 = BTN
 flyBtn.Text = "FLY: OFF"
 flyBtn.TextColor3 = Color3.new(1, 1, 1)
 flyBtn.Font = Enum.Font.GothamBold
@@ -194,53 +282,72 @@ flyBtn.BorderSizePixel = 0
 flyBtn.Parent = content
 Instance.new("UICorner", flyBtn).CornerRadius = UDim.new(0, 8)
 
-local speedLbl = Instance.new("TextLabel")
-speedLbl.Size = UDim2.new(1, -20, 0, 18)
-speedLbl.Position = UDim2.new(0, 10, 0, 74)
-speedLbl.BackgroundTransparency = 1
-speedLbl.Text = "Velocidad: " .. flySpeed
-speedLbl.TextColor3 = Color3.new(1, 1, 1)
-speedLbl.Font = Enum.Font.Gotham
-speedLbl.TextSize = 13
-speedLbl.TextXAlignment = Enum.TextXAlignment.Left
-speedLbl.Parent = content
+-- ===== barra genérica =====
+local function makeSlider(y, minV, maxV, init, onChange)
+	local bar = Instance.new("Frame")
+	bar.Size = UDim2.new(1, -30, 0, 10)
+	bar.Position = UDim2.new(0, 15, 0, y)
+	bar.BackgroundColor3 = Color3.fromRGB(45, 70, 55)
+	bar.BorderSizePixel = 0
+	bar.Parent = content
+	Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
 
-local bar = Instance.new("Frame")
-bar.Size = UDim2.new(1, -30, 0, 10)
-bar.Position = UDim2.new(0, 15, 0, 100)
-bar.BackgroundColor3 = Color3.fromRGB(45, 70, 55)
-bar.BorderSizePixel = 0
-bar.Parent = content
-Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+	local fill = Instance.new("Frame")
+	fill.BackgroundColor3 = GREEN
+	fill.BorderSizePixel = 0
+	fill.Parent = bar
+	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
 
-local fill = Instance.new("Frame")
-fill.BackgroundColor3 = GREEN
-fill.BorderSizePixel = 0
-fill.Parent = bar
-Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+	local knob = Instance.new("Frame")
+	knob.Size = UDim2.new(0, 18, 0, 18)
+	knob.AnchorPoint = Vector2.new(0.5, 0.5)
+	knob.BackgroundColor3 = Color3.new(1, 1, 1)
+	knob.BorderSizePixel = 0
+	knob.Parent = bar
+	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
 
-local knob = Instance.new("Frame")
-knob.Size = UDim2.new(0, 18, 0, 18)
-knob.AnchorPoint = Vector2.new(0.5, 0.5)
-knob.BackgroundColor3 = Color3.new(1, 1, 1)
-knob.BorderSizePixel = 0
-knob.Parent = bar
-Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+	local function setRel(rel)
+		rel = math.clamp(rel, 0, 1)
+		fill.Size = UDim2.new(rel, 0, 1, 0)
+		knob.Position = UDim2.new(rel, 0, 0.5, 0)
+		onChange(math.floor(minV + (maxV - minV) * rel))
+	end
+	setRel((init - minV) / (maxV - minV))
 
-local MIN_SPEED, MAX_SPEED = 10, 300
-local function setSpeedFromRel(rel)
-	rel = math.clamp(rel, 0, 1)
-	flySpeed = math.floor(MIN_SPEED + (MAX_SPEED - MIN_SPEED) * rel)
-	fill.Size = UDim2.new(rel, 0, 1, 0)
-	knob.Position = UDim2.new(rel, 0, 0.5, 0)
-	speedLbl.Text = "Velocidad: " .. flySpeed
+	local sliding = false
+	local function update(i)
+		setRel((i.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X)
+	end
+	connect(bar.InputBegan, function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			sliding = true
+			update(i)
+		end
+	end)
+	connect(UIS.InputChanged, function(i)
+		if sliding and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+			update(i)
+		end
+	end)
+	connect(UIS.InputEnded, function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			sliding = false
+		end
+	end)
 end
-setSpeedFromRel((flySpeed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED))
 
+-- ===== velocidad de vuelo =====
+local speedLbl = makeLabel("Velocidad: " .. flySpeed, 74, 18, 13)
+makeSlider(100, 10, 300, flySpeed, function(v)
+	flySpeed = v
+	speedLbl.Text = "Velocidad: " .. v
+end)
+
+-- ===== subir / bajar =====
 local upBtn = Instance.new("TextButton")
 upBtn.Size = UDim2.new(0.5, -15, 0, 32)
 upBtn.Position = UDim2.new(0, 10, 0, 130)
-upBtn.BackgroundColor3 = Color3.fromRGB(30, 140, 70)
+upBtn.BackgroundColor3 = BTN
 upBtn.Text = "▲ Subir"
 upBtn.TextColor3 = Color3.new(1, 1, 1)
 upBtn.Font = Enum.Font.GothamBold
@@ -254,17 +361,31 @@ downBtn.Position = UDim2.new(0.5, 5, 0, 130)
 downBtn.Text = "▼ Bajar"
 downBtn.Parent = content
 
-local hint = Instance.new("TextLabel")
-hint.Size = UDim2.new(1, -20, 0, 72)
-hint.Position = UDim2.new(0, 10, 0, 168)
-hint.BackgroundTransparency = 1
-hint.Text = "Cargando animaciones..."
-hint.TextColor3 = Color3.fromRGB(150, 210, 170)
-hint.Font = Enum.Font.Gotham
-hint.TextSize = 11
+local hint = makeLabel("Cargando animaciones...", 168, 72, 11, Color3.fromRGB(150, 210, 170))
 hint.TextWrapped = true
 hint.TextYAlignment = Enum.TextYAlignment.Top
-hint.Parent = content
+
+-- ===== SÚPER VELOCIDAD =====
+local speedBtn = Instance.new("TextButton")
+speedBtn.Size = UDim2.new(1, -20, 0, 32)
+speedBtn.Position = UDim2.new(0, 10, 0, 246)
+speedBtn.BackgroundColor3 = BTN
+speedBtn.Text = "SÚPER VELOCIDAD: OFF"
+speedBtn.TextColor3 = Color3.new(1, 1, 1)
+speedBtn.Font = Enum.Font.GothamBold
+speedBtn.TextSize = 14
+speedBtn.BorderSizePixel = 0
+speedBtn.Parent = content
+Instance.new("UICorner", speedBtn).CornerRadius = UDim.new(0, 8)
+
+local runLbl = makeLabel("Velocidad al correr: " .. runSpeed, 286, 18, 13)
+makeSlider(312, 16, 500, runSpeed, function(v)
+	runSpeed = v
+	runLbl.Text = "Velocidad al correr: " .. v
+	if speedOn and hum then hum.WalkSpeed = v end
+end)
+
+local packLbl = makeLabel("Pack Flash: cargando...", 332, 18, 11, Color3.fromRGB(150, 210, 170))
 
 updateLoadedLabel = function()
 	local function m(n, label) return label .. (loaded[n] and " ✓" or " ✗") end
@@ -272,6 +393,8 @@ updateLoadedLabel = function()
 		"\n" .. m("FlyIdle", "Vuelo quieto") .. "  " .. m("FlyMove", "Vuelo") .. "  " .. m("Land", "Aterrizaje") ..
 		"\n" .. m("FlyUp", "Subir") .. "  " .. m("FlyDown", "Bajar") ..
 		"\nPC: Espacio = subir, Ctrl = bajar"
+	packLbl.Text = "Flash: " .. m("SRun", "Correr") .. "  " .. m("SIdle", "Quieto") .. "  " ..
+		m("SJump", "Salto") .. "  " .. m("SFall", "Caída")
 end
 
 -- ========= ARRASTRAR MENÚ =========
@@ -297,30 +420,6 @@ do
 	end)
 end
 
--- ========= BARRA DE VELOCIDAD =========
-do
-	local sliding = false
-	local function update(i)
-		setSpeedFromRel((i.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X)
-	end
-	connect(bar.InputBegan, function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-			sliding = true
-			update(i)
-		end
-	end)
-	connect(UIS.InputChanged, function(i)
-		if sliding and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
-			update(i)
-		end
-	end)
-	connect(UIS.InputEnded, function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-			sliding = false
-		end
-	end)
-end
-
 -- ========= SUBIR / BAJAR (botones) =========
 local function holdButton(btn, setter)
 	connect(btn.InputBegan, function(i)
@@ -340,7 +439,7 @@ local function stopFly()
 	if bg then bg:Destroy() bg = nil end
 	if hum then hum.PlatformStand = false end
 	flyBtn.Text = "FLY: OFF"
-	flyBtn.BackgroundColor3 = Color3.fromRGB(30, 140, 70)
+	flyBtn.BackgroundColor3 = BTN
 end
 
 local function startFly()
@@ -376,6 +475,27 @@ connect(flyBtn.MouseButton1Click, function()
 	if flying then stopFly() else startFly() end
 end)
 
+-- ========= SÚPER VELOCIDAD (toggle) =========
+local function setSpeedMode(on)
+	speedOn = on
+	if on then
+		if hum then
+			if hum.WalkSpeed > 0 then origWalk = hum.WalkSpeed end
+			hum.WalkSpeed = runSpeed
+		end
+		speedBtn.Text = "SÚPER VELOCIDAD: ON"
+		speedBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 100)
+	else
+		if hum then hum.WalkSpeed = origWalk end
+		speedBtn.Text = "SÚPER VELOCIDAD: OFF"
+		speedBtn.BackgroundColor3 = BTN
+	end
+end
+
+connect(speedBtn.MouseButton1Click, function()
+	setSpeedMode(not speedOn)
+end)
+
 -- ========= MINIMIZAR / CERRAR =========
 local minimized = false
 connect(minBtn.MouseButton1Click, function()
@@ -387,6 +507,7 @@ end)
 
 connect(closeBtn.MouseButton1Click, function()
 	closed = true
+	if speedOn then setSpeedMode(false) end
 	stopFly()
 	stopAll()
 	for _, c in ipairs(conns) do c:Disconnect() end
@@ -441,6 +562,7 @@ connect(RunService.RenderStepped, function()
 
 	local state = hum:GetState()
 	local airborne = (state == Enum.HumanoidStateType.Freefall or state == Enum.HumanoidStateType.Jumping)
+	local function pick(a, b) return loaded[a] and a or b end
 	local desired
 	if flying then
 		local goingUp = upHeld or UIS:IsKeyDown(Enum.KeyCode.Space)
@@ -451,6 +573,17 @@ connect(RunService.RenderStepped, function()
 			desired = "FlyDown"
 		else
 			desired = moving and "FlyMove" or "FlyIdle"
+		end
+	elseif speedOn then
+		-- súper velocidad: pack Flash Speedster (si no cargó, usa las normales)
+		if state == Enum.HumanoidStateType.Jumping then
+			desired = pick("SJump", "Jump")
+		elseif state == Enum.HumanoidStateType.Freefall then
+			desired = pick("SFall", pick("SJump", "Jump"))
+		elseif moving then
+			desired = pick("SRun", "Run")
+		else
+			desired = pick("SIdle", "Idle")
 		end
 	elseif airborne then
 		desired = "Jump"
