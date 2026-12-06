@@ -1,4 +1,4 @@
---// ANIMACIONES ÚNICAS GUI
+--// ANIMACIONES ÚNICAS GUI (v2)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
@@ -6,28 +6,43 @@ local UIS = game:GetService("UserInputService")
 local lp = Players.LocalPlayer
 local cam = workspace.CurrentCamera
 
--- ========= ANIMACIONES (cambiá los IDs si querés) =========
-local IDS = {
-	Run  = "rbxassetid://77006192486785",   -- COMIC RUN
-	Idle = "rbxassetid://100560542426315",  -- Terrified Scared Shaking Sit
-	Jump = "rbxassetid://87070934644361",   -- Slow Backflip Jumps
+-- ========= IDs DEL CATÁLOGO =========
+local RAW = {
+	Run  = "77006192486785",   -- COMIC RUN
+	Idle = "100560542426315",  -- Terrified Scared Shaking Sit
+	Jump = "87070934644361",   -- Slow Backflip Jumps
 }
 
 -- ========= VARIABLES =========
 local conns = {}
 local char, hum, root, animator
-local tracks = {}
+local tracks, loaded, resolved = {}, {}, {}
 local current = nil
 local flying = false
 local bv, bg
 local flySpeed = 60
 local upHeld, downHeld = false, false
 local closed = false
+local updateLoadedLabel = function() end
 
 local function connect(signal, fn)
 	local c = signal:Connect(fn)
 	table.insert(conns, c)
 	return c
+end
+
+-- ========= RESOLVER ID REAL DE LA ANIMACIÓN =========
+local function resolveId(id)
+	local ok, objs = pcall(function()
+		return game:GetObjects("rbxassetid://" .. id)
+	end)
+	if ok and objs and objs[1] then
+		local o = objs[1]
+		if o:IsA("Animation") then return o.AnimationId end
+		local a = o:FindFirstChildWhichIsA("Animation", true)
+		if a then return a.AnimationId end
+	end
+	return "rbxassetid://" .. id
 end
 
 -- ========= ANIMACIONES AUTOMÁTICAS =========
@@ -39,11 +54,14 @@ local function stopAll()
 end
 
 local function play(name)
-	if current == name then return end
-	if current and tracks[current] then tracks[current]:Stop(0.15) end
-	current = name
 	local t = tracks[name]
-	if t then t:Play(0.15) end
+	if current ~= name then
+		if current and tracks[current] then tracks[current]:Stop(0.15) end
+		current = name
+		if t and loaded[name] then t:Play(0.15) end
+	elseif t and loaded[name] and t.Looped and not t.IsPlaying then
+		t:Play(0.15)
+	end
 end
 
 local function setupCharacter(c)
@@ -53,22 +71,26 @@ local function setupCharacter(c)
 	animator = hum:WaitForChild("Animator")
 	flying = false
 	current = nil
+	tracks, loaded = {}, {}
 
-	local animate = c:FindFirstChild("Animate")
-	if animate then animate.Disabled = true end
-	for _, t in ipairs(animator:GetPlayingAnimationTracks()) do t:Stop(0) end
-
-	tracks = {}
-	for name, id in pairs(IDS) do
+	for name, id in pairs(RAW) do
+		resolved[name] = resolved[name] or resolveId(id)
 		local a = Instance.new("Animation")
-		a.AnimationId = id
-		local t = animator:LoadAnimation(a)
-		t.Priority = Enum.AnimationPriority.Action
-		tracks[name] = t
+		a.AnimationId = resolved[name]
+		local ok, t = pcall(function() return animator:LoadAnimation(a) end)
+		if ok and t then
+			t.Priority = Enum.AnimationPriority.Action4
+			tracks[name] = t
+			task.spawn(function()
+				local s = os.clock()
+				while t.Length == 0 and os.clock() - s < 6 do task.wait(0.1) end
+				loaded[name] = t.Length > 0
+				if name == "Run" or name == "Idle" then t.Looped = true end
+				if name == "Jump" then t.Looped = false end
+				updateLoadedLabel()
+			end)
+		end
 	end
-	tracks.Run.Looped = true
-	tracks.Idle.Looped = true
-	tracks.Jump.Looped = false
 end
 
 -- ========= GUI =========
@@ -83,7 +105,7 @@ local GREEN = Color3.fromRGB(40, 190, 90)
 local DARK = Color3.fromRGB(18, 40, 26)
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 260, 0, 215)
+main.Size = UDim2.new(0, 260, 0, 225)
 main.Position = UDim2.new(0.5, -130, 0.35, 0)
 main.BackgroundColor3 = DARK
 main.BorderSizePixel = 0
@@ -219,15 +241,21 @@ downBtn.Text = "▼ Bajar"
 downBtn.Parent = content
 
 local hint = Instance.new("TextLabel")
-hint.Size = UDim2.new(1, -20, 0, 30)
+hint.Size = UDim2.new(1, -20, 0, 40)
 hint.Position = UDim2.new(0, 10, 0, 168)
 hint.BackgroundTransparency = 1
-hint.Text = "PC: Espacio = subir, Ctrl = bajar"
+hint.Text = "Cargando animaciones..."
 hint.TextColor3 = Color3.fromRGB(150, 210, 170)
 hint.Font = Enum.Font.Gotham
 hint.TextSize = 11
 hint.TextWrapped = true
 hint.Parent = content
+
+updateLoadedLabel = function()
+	local function m(n) return n .. (loaded[n] and " ✓" or " ✗") end
+	hint.Text = "Cargadas: " .. m("Run") .. "  " .. m("Idle") .. "  " .. m("Jump") ..
+		"\nPC: Espacio = subir, Ctrl = bajar"
+end
 
 -- ========= ARRASTRAR MENÚ =========
 do
@@ -324,7 +352,7 @@ local minimized = false
 connect(minBtn.MouseButton1Click, function()
 	minimized = not minimized
 	content.Visible = not minimized
-	main.Size = minimized and UDim2.new(0, 260, 0, 30) or UDim2.new(0, 260, 0, 215)
+	main.Size = minimized and UDim2.new(0, 260, 0, 30) or UDim2.new(0, 260, 0, 225)
 	minBtn.Text = minimized and "+" or "-"
 end)
 
@@ -332,10 +360,6 @@ connect(closeBtn.MouseButton1Click, function()
 	closed = true
 	stopFly()
 	stopAll()
-	if char then
-		local animate = char:FindFirstChild("Animate")
-		if animate then animate.Disabled = false end
-	end
 	for _, c in ipairs(conns) do c:Disconnect() end
 	gui:Destroy()
 end)
@@ -346,7 +370,6 @@ connect(RunService.RenderStepped, function()
 
 	local moving = hum.MoveDirection.Magnitude > 0.1
 
-	-- vuelo
 	if flying and bv and bg then
 		cam = workspace.CurrentCamera
 		local dir = Vector3.zero
@@ -366,7 +389,6 @@ connect(RunService.RenderStepped, function()
 		moving = dir.Magnitude > 0.1
 	end
 
-	-- elegir animación según el estado
 	local state = hum:GetState()
 	local airborne = (state == Enum.HumanoidStateType.Freefall or state == Enum.HumanoidStateType.Jumping)
 	local desired
