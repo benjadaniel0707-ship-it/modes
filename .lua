@@ -1,5 +1,5 @@
---// ANIMACIONES ÚNICAS GUI (v5)
---// v4 + emote Superman al bajar + SÚPER VELOCIDAD (pack Flash Speedster)
+--// ANIMACIONES ÚNICAS GUI (v6)
+--// v5 + FANTASMA VISIBLE (noclip)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
@@ -42,6 +42,10 @@ local runSpeed = 100
 local origWalk = 16
 local packIds = nil      -- { Run=, Idle=, Jump=, Fall= } (AnimationId reales del pack)
 local packBusy = false
+
+-- fantasma visible (noclip)
+local noclipOn = false
+local noclipSaved = {}   -- partes a las que les quité la colisión
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -199,7 +203,7 @@ if not okParent or not gui.Parent then gui.Parent = lp:WaitForChild("PlayerGui")
 local GREEN = Color3.fromRGB(40, 190, 90)
 local DARK = Color3.fromRGB(18, 40, 26)
 local BTN = Color3.fromRGB(30, 140, 70)
-local FULL_H = 385
+local FULL_H = 428
 
 local main = Instance.new("Frame")
 main.Size = UDim2.new(0, 260, 0, FULL_H)
@@ -387,6 +391,19 @@ end)
 
 local packLbl = makeLabel("Pack Flash: cargando...", 332, 18, 11, Color3.fromRGB(150, 210, 170))
 
+-- ===== FANTASMA VISIBLE (noclip) =====
+local ghostBtn = Instance.new("TextButton")
+ghostBtn.Size = UDim2.new(1, -20, 0, 32)
+ghostBtn.Position = UDim2.new(0, 10, 0, 358)
+ghostBtn.BackgroundColor3 = BTN
+ghostBtn.Text = "FANTASMA VISIBLE: OFF"
+ghostBtn.TextColor3 = Color3.new(1, 1, 1)
+ghostBtn.Font = Enum.Font.GothamBold
+ghostBtn.TextSize = 14
+ghostBtn.BorderSizePixel = 0
+ghostBtn.Parent = content
+Instance.new("UICorner", ghostBtn).CornerRadius = UDim.new(0, 8)
+
 updateLoadedLabel = function()
 	local function m(n, label) return label .. (loaded[n] and " ✓" or " ✗") end
 	hint.Text = m("Run", "Correr") .. "  " .. m("Idle", "Quieto") .. "  " .. m("Jump", "Salto") ..
@@ -496,6 +513,41 @@ connect(speedBtn.MouseButton1Click, function()
 	setSpeedMode(not speedOn)
 end)
 
+-- ========= FANTASMA VISIBLE (noclip) =========
+local function restoreCollisions()
+	for part in pairs(noclipSaved) do
+		if part and part.Parent then part.CanCollide = true end
+	end
+	noclipSaved = {}
+end
+
+local function setNoclip(on)
+	noclipOn = on
+	if on then
+		ghostBtn.Text = "FANTASMA VISIBLE: ON"
+		ghostBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 100)
+	else
+		ghostBtn.Text = "FANTASMA VISIBLE: OFF"
+		ghostBtn.BackgroundColor3 = BTN
+		restoreCollisions()
+	end
+end
+
+connect(ghostBtn.MouseButton1Click, function()
+	setNoclip(not noclipOn)
+end)
+
+-- se aplica en cada paso de física para que el juego no vuelva a activar la colisión
+connect(RunService.Stepped, function()
+	if closed or not noclipOn or not char then return end
+	for _, p in ipairs(char:GetDescendants()) do
+		if p:IsA("BasePart") and p.CanCollide then
+			noclipSaved[p] = true
+			p.CanCollide = false
+		end
+	end
+end)
+
 -- ========= MINIMIZAR / CERRAR =========
 local minimized = false
 connect(minBtn.MouseButton1Click, function()
@@ -508,6 +560,7 @@ end)
 connect(closeBtn.MouseButton1Click, function()
 	closed = true
 	if speedOn then setSpeedMode(false) end
+	if noclipOn then setNoclip(false) end
 	stopFly()
 	stopAll()
 	for _, c in ipairs(conns) do c:Disconnect() end
@@ -600,6 +653,7 @@ end)
 connect(lp.CharacterAdded, function(c)
 	if closed then return end
 	stopFly()
+	noclipSaved = {}
 	task.wait(0.5)
 	setupCharacter(c)
 end)
