@@ -1,18 +1,19 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local AssetService = game:GetService("AssetService")
+local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
+-- Limpiar GUI previa si existe
 local existingGui = playerGui:FindFirstChild("TouchFlingGui")
 if existingGui then
 	existingGui:Destroy()
 end
 
 -- ==========================================
--- INTERFAZ (GUI)
+-- CREACIÓN DE LA INTERFAZ (GUI)
 -- ==========================================
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "TouchFlingGui"
@@ -24,173 +25,165 @@ local Frame = Instance.new("Frame")
 Frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 Frame.BorderColor3 = Color3.fromRGB(255, 255, 255)
 Frame.BorderSizePixel = 2
-Frame.Position = UDim2.new(0.32, 0, 0.2, 0)
-Frame.Size = UDim2.new(0, 230, 0, 405)
+Frame.Position = UDim2.new(0.35, 0, 0.25, 0)
+Frame.Size = UDim2.new(0, 210, 0, 355)
 Frame.Active = true
 Frame.Draggable = true
 Frame.Parent = ScreenGui
 
 local Title = Instance.new("TextLabel")
 Title.BackgroundTransparency = 1
-Title.Position = UDim2.new(0, 0, 0, 4)
-Title.Size = UDim2.new(1, 0, 0, 26)
+Title.Position = UDim2.new(0, 0, 0, 5)
+Title.Size = UDim2.new(1, 0, 0, 30)
 Title.Font = Enum.Font.SourceSansBold
-Title.Text = "Fling, Anims & TP"
+Title.Text = "Touch Fling & Aura"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.TextSize = 20
 Title.Parent = Frame
 
--- 1. Botón Touch Fling (independiente)
+-- 1. Botón Touch Fling
 local FlingBtn = Instance.new("TextButton")
 FlingBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 FlingBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
 FlingBtn.BorderSizePixel = 1
-FlingBtn.Position = UDim2.new(0.05, 0, 0, 34)
-FlingBtn.Size = UDim2.new(0.9, 0, 0, 30)
+FlingBtn.Position = UDim2.new(0.08, 0, 0, 42)
+FlingBtn.Size = UDim2.new(0.84, 0, 0, 34)
 FlingBtn.Font = Enum.Font.SourceSansBold
-FlingBtn.Text = "Touch Fling: OFF"
+FlingBtn.Text = "Fling: OFF"
 FlingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-FlingBtn.TextSize = 16
+FlingBtn.TextSize = 18
 FlingBtn.Parent = Frame
 
--- 2. Botón Fighter Anim (independiente)
-local FighterBtn = Instance.new("TextButton")
-FighterBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-FighterBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
-FighterBtn.BorderSizePixel = 1
-FighterBtn.Position = UDim2.new(0.05, 0, 0, 68)
-FighterBtn.Size = UDim2.new(0.9, 0, 0, 30)
-FighterBtn.Font = Enum.Font.SourceSansBold
-FighterBtn.Text = "Fighter Anim: OFF"
-FighterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-FighterBtn.TextSize = 16
-FighterBtn.Parent = Frame
+-- 2. Botón Animaciones Épicas
+local EpicAnimBtn = Instance.new("TextButton")
+EpicAnimBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+EpicAnimBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+EpicAnimBtn.BorderSizePixel = 1
+EpicAnimBtn.Position = UDim2.new(0.08, 0, 0, 84)
+EpicAnimBtn.Size = UDim2.new(0.84, 0, 0, 34)
+EpicAnimBtn.Font = Enum.Font.SourceSansBold
+EpicAnimBtn.Text = "Anim. Épicas: OFF"
+EpicAnimBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+EpicAnimBtn.TextSize = 18
+EpicAnimBtn.Parent = Frame
 
--- 3. Círculo Animado + Velocidad
+-- 3. Botón Círculo Animado
 local CircleBtn = Instance.new("TextButton")
 CircleBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 CircleBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
 CircleBtn.BorderSizePixel = 1
-CircleBtn.Position = UDim2.new(0.05, 0, 0, 102)
-CircleBtn.Size = UDim2.new(0.9, 0, 0, 30)
+CircleBtn.Position = UDim2.new(0.08, 0, 0, 126)
+CircleBtn.Size = UDim2.new(0.84, 0, 0, 34)
 CircleBtn.Font = Enum.Font.SourceSansBold
 CircleBtn.Text = "Círculo: OFF"
 CircleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CircleBtn.TextSize = 16
+CircleBtn.TextSize = 18
 CircleBtn.Parent = Frame
 
+-- Controles de Velocidad del Círculo
 local SpeedLabel = Instance.new("TextLabel")
 SpeedLabel.BackgroundTransparency = 1
-SpeedLabel.Position = UDim2.new(0.05, 0, 0, 134)
-SpeedLabel.Size = UDim2.new(0.9, 0, 0, 18)
+SpeedLabel.Position = UDim2.new(0.08, 0, 0, 166)
+SpeedLabel.Size = UDim2.new(0.84, 0, 0, 22)
 SpeedLabel.Font = Enum.Font.SourceSans
 SpeedLabel.Text = "Vel. Círculo: 5"
-SpeedLabel.TextColor3 = Color3.fromRGB(210, 210, 210)
-SpeedLabel.TextSize = 15
+SpeedLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+SpeedLabel.TextSize = 16
 SpeedLabel.Parent = Frame
 
 local MinusBtn = Instance.new("TextButton")
 MinusBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 MinusBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
 MinusBtn.BorderSizePixel = 1
-MinusBtn.Position = UDim2.new(0.05, 0, 0, 154)
-MinusBtn.Size = UDim2.new(0.43, 0, 0, 24)
+MinusBtn.Position = UDim2.new(0.08, 0, 0, 192)
+MinusBtn.Size = UDim2.new(0.39, 0, 0, 28)
 MinusBtn.Font = Enum.Font.SourceSansBold
 MinusBtn.Text = "- Vel"
-MinusBtn.TextColor3 = Color3.fromRGB(255, 110, 110)
-MinusBtn.TextSize = 15
+MinusBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+MinusBtn.TextSize = 16
 MinusBtn.Parent = Frame
 
 local PlusBtn = Instance.new("TextButton")
 PlusBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 PlusBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
 PlusBtn.BorderSizePixel = 1
-PlusBtn.Position = UDim2.new(0.52, 0, 0, 154)
-PlusBtn.Size = UDim2.new(0.43, 0, 0, 24)
+PlusBtn.Position = UDim2.new(0.53, 0, 0, 192)
+PlusBtn.Size = UDim2.new(0.39, 0, 0, 28)
 PlusBtn.Font = Enum.Font.SourceSansBold
 PlusBtn.Text = "+ Vel"
-PlusBtn.TextColor3 = Color3.fromRGB(110, 255, 110)
-PlusBtn.TextSize = 15
+PlusBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+PlusBtn.TextSize = 16
 PlusBtn.Parent = Frame
 
--- 4. Selector de Jugadores del Servidor + Guardar + TP
-local TpLabel = Instance.new("TextLabel")
-TpLabel.BackgroundTransparency = 1
-TpLabel.Position = UDim2.new(0.05, 0, 0, 184)
-TpLabel.Size = UDim2.new(0.9, 0, 0, 18)
-TpLabel.Font = Enum.Font.SourceSansBold
-TpLabel.Text = "JUGADORES EN SERVIDOR"
-TpLabel.TextColor3 = Color3.fromRGB(120, 200, 255)
-TpLabel.TextSize = 15
-TpLabel.Parent = Frame
+-- 4. Botón Black Hole (Aura de objetos)
+local BlackHoleBtn = Instance.new("TextButton")
+BlackHoleBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+BlackHoleBtn.BorderColor3 = Color3.fromRGB(180, 100, 255)
+BlackHoleBtn.BorderSizePixel = 1
+BlackHoleBtn.Position = UDim2.new(0.08, 0, 0, 232)
+BlackHoleBtn.Size = UDim2.new(0.84, 0, 0, 34)
+BlackHoleBtn.Font = Enum.Font.SourceSansBold
+BlackHoleBtn.Text = "Black Hole: OFF"
+BlackHoleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+BlackHoleBtn.TextSize = 18
+BlackHoleBtn.Parent = Frame
 
-local PlayerListFrame = Instance.new("ScrollingFrame")
-PlayerListFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
-PlayerListFrame.BorderColor3 = Color3.fromRGB(255, 255, 255)
-PlayerListFrame.BorderSizePixel = 1
-PlayerListFrame.Position = UDim2.new(0.05, 0, 0, 204)
-PlayerListFrame.Size = UDim2.new(0.9, 0, 0, 96)
-PlayerListFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-PlayerListFrame.ScrollBarThickness = 5
-PlayerListFrame.Parent = Frame
+-- Barra (Slider) de Velocidad del Black Hole
+local BHSpeedLabel = Instance.new("TextLabel")
+BHSpeedLabel.BackgroundTransparency = 1
+BHSpeedLabel.Position = UDim2.new(0.08, 0, 0, 274)
+BHSpeedLabel.Size = UDim2.new(0.84, 0, 0, 22)
+BHSpeedLabel.Font = Enum.Font.SourceSans
+BHSpeedLabel.Text = "Vel. Black Hole: 6"
+BHSpeedLabel.TextColor3 = Color3.fromRGB(200, 170, 255)
+BHSpeedLabel.TextSize = 16
+BHSpeedLabel.Parent = Frame
 
-local ListLayout = Instance.new("UIListLayout")
-ListLayout.Padding = UDim.new(0, 3)
-ListLayout.SortOrder = Enum.SortOrder.Name
-ListLayout.Parent = PlayerListFrame
+local SliderTrack = Instance.new("Frame")
+SliderTrack.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+SliderTrack.BorderColor3 = Color3.fromRGB(255, 255, 255)
+SliderTrack.BorderSizePixel = 1
+SliderTrack.Position = UDim2.new(0.08, 0, 0, 305)
+SliderTrack.Size = UDim2.new(0.84, 0, 0, 14)
+SliderTrack.Parent = Frame
 
-local SaveUserBtn = Instance.new("TextButton")
-SaveUserBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-SaveUserBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
-SaveUserBtn.BorderSizePixel = 1
-SaveUserBtn.Position = UDim2.new(0.05, 0, 0, 306)
-SaveUserBtn.Size = UDim2.new(0.9, 0, 0, 28)
-SaveUserBtn.Font = Enum.Font.SourceSansBold
-SaveUserBtn.Text = "Guardar Usuario: NO"
-SaveUserBtn.TextColor3 = Color3.fromRGB(255, 210, 90)
-SaveUserBtn.TextSize = 15
-SaveUserBtn.Parent = Frame
+local SliderFill = Instance.new("Frame")
+SliderFill.BackgroundColor3 = Color3.fromRGB(150, 70, 255)
+SliderFill.BorderSizePixel = 0
+SliderFill.Size = UDim2.new(0.2, 0, 1, 0)
+SliderFill.Parent = SliderTrack
 
-local TpBtn = Instance.new("TextButton")
-TpBtn.BackgroundColor3 = Color3.fromRGB(25, 50, 80)
-TpBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
-TpBtn.BorderSizePixel = 1
-TpBtn.Position = UDim2.new(0.05, 0, 0, 340)
-TpBtn.Size = UDim2.new(0.9, 0, 0, 32)
-TpBtn.Font = Enum.Font.SourceSansBold
-TpBtn.Text = "TP AL USUARIO"
-TpBtn.TextColor3 = Color3.fromRGB(130, 225, 255)
-TpBtn.TextSize = 17
-TpBtn.Parent = Frame
-
-local StatusLabel = Instance.new("TextLabel")
-StatusLabel.BackgroundTransparency = 1
-StatusLabel.Position = UDim2.new(0.05, 0, 0, 375)
-StatusLabel.Size = UDim2.new(0.9, 0, 0, 24)
-StatusLabel.Font = Enum.Font.SourceSans
-StatusLabel.Text = "Seleccionado: Ninguno | Guardado: --"
-StatusLabel.TextColor3 = Color3.fromRGB(190, 190, 190)
-StatusLabel.TextSize = 13
-StatusLabel.Parent = Frame
+local SliderKnob = Instance.new("TextButton")
+SliderKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SliderKnob.BorderSizePixel = 0
+SliderKnob.Position = UDim2.new(0.2, -7, 0.5, -10)
+SliderKnob.Size = UDim2.new(0, 14, 0, 20)
+SliderKnob.Text = ""
+SliderKnob.AutoButtonColor = false
+SliderKnob.Parent = SliderTrack
 
 -- ==========================================
 -- VARIABLES DE ESTADO
 -- ==========================================
 local hiddenfling = false
-local fighterEnabled = false
+local epicAnimActive = false
 local circleActive = false
+local blackHoleActive = false
+
 local circleSpeed = 5
 local circleRadius = 6
 
-local FIGHTER_BUNDLE_ID = 69741434336769
-local PUNCH_EMOTE_ID = 126531727201167
+local bhSpeed = 6
+local bhMinSpeed = 1
+local bhMaxSpeed = 30
+local bhRadius = 12
 
-local fighterTrack = nil
-local originalAnims = {}
-local bundleAnimIds = {}
+local PUNCH_EMOTE_ID = 507770239 -- Animación de golpe/acción compatible R15
+local loadedPunchTrack = nil
+local lastPunchTime = 0
 
 -- ==========================================
--- 1. TOUCH FLING (APARTE)
+-- 1. LÓGICA DE EMOTE AL TOCAR + TOUCH FLING
 -- ==========================================
 if not ReplicatedStorage:FindFirstChild("juisdfj0i32i0eidsuf0iok") then
 	local detection = Instance.new("Decal")
@@ -198,17 +191,79 @@ if not ReplicatedStorage:FindFirstChild("juisdfj0i32i0eidsuf0iok") then
 	detection.Parent = ReplicatedStorage
 end
 
-FlingBtn.MouseButton1Click:Connect(function()
-	hiddenfling = not hiddenfling
-	if hiddenfling then
-		FlingBtn.Text = "Touch Fling: ON"
-		FlingBtn.TextColor3 = Color3.fromRGB(0, 255, 120)
-	else
-		FlingBtn.Text = "Touch Fling: OFF"
-		FlingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+local function getPunchAnimationTrack(humanoid)
+	if loadedPunchTrack and loadedPunchTrack.Parent then
+		return loadedPunchTrack
+	end
+
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+	local animInstance = Instance.new("Animation")
+	animInstance.AnimationId = "rbxassetid://" .. tostring(PUNCH_EMOTE_ID)
+
+	local track = animator:LoadAnimation(animInstance)
+	track.Priority = Enum.AnimationPriority.Action4
+	track.Looped = false
+	loadedPunchTrack = track
+	return track
+end
+
+local function setupTouchListener(character)
+	if not character then return end
+	local hrp = character:WaitForChild("HumanoidRootPart", 5)
+	local humanoid = character:WaitForChild("Humanoid", 5)
+	if not hrp or not humanoid then return end
+
+	hrp.Touched:Connect(function(hit)
+		if not hiddenfling then return end
+		if tick() - lastPunchTime < 0.8 then return end
+
+		local hitModel = hit:FindFirstAncestorOfClass("Model")
+		if hitModel and hitModel ~= character then
+			local targetHumanoid = hitModel:FindFirstChildOfClass("Humanoid")
+			if targetHumanoid and targetHumanoid.Health > 0 then
+				lastPunchTime = tick()
+				local track = getPunchAnimationTrack(humanoid)
+				if track then
+					track:Play()
+					task.delay(1.0, function()
+						if track.IsPlaying then
+							track:Stop()
+						end
+					end)
+				end
+			end
+		end
+	end)
+end
+
+if player.Character then
+	setupTouchListener(player.Character)
+end
+player.CharacterAdded:Connect(function(char)
+	loadedPunchTrack = nil
+	setupTouchListener(char)
+	if epicAnimActive then
+		task.wait(0.5)
+		-- Reaplicar al reaparecer si estaba activo
+		EpicAnimBtn.Text = "Anim. Épicas: ON"
 	end
 end)
 
+FlingBtn.MouseButton1Click:Connect(function()
+	hiddenfling = not hiddenfling
+	if hiddenfling then
+		FlingBtn.Text = "Fling: ON"
+		FlingBtn.TextColor3 = Color3.fromRGB(0, 255, 120)
+	else
+		FlingBtn.Text = "Fling: OFF"
+		FlingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		if loadedPunchTrack and loadedPunchTrack.IsPlaying then
+			loadedPunchTrack:Stop()
+		end
+	end
+end)
+
+-- Bucle principal de Fling
 task.spawn(function()
 	local movel = 0.1
 	while ScreenGui.Parent do
@@ -236,120 +291,105 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- 2. ANIMACIÓN FIGHTER (APARTE)
+-- 2. ANIMACIONES ÉPICAS R15 (MOVIMIENTO LIBRE)
 -- ==========================================
-local function fetchFighterBundleAnimations()
-	if #bundleAnimIds > 0 then return bundleAnimIds end
+local originalAnims = {}
 
-	local ok, details = pcall(function()
-		return AssetService:GetBundleDetailsAsync(FIGHTER_BUNDLE_ID)
-	end)
+-- IDs oficiales R15 (Mezcla Levitación, Ninja y Superhéroe)
+local EPIC_ANIM_IDS = {
+	idle = {
+		"rbxassetid://616006778", -- Levitation Idle 1
+		"rbxassetid://616008087", -- Levitation Idle 2
+	},
+	walk = {
+		"rbxassetid://616013216", -- Levitation Walk
+	},
+	run = {
+		"rbxassetid://656118852", -- Ninja Run
+	},
+	jump = {
+		"rbxassetid://616115533", -- Superhero Jump
+	},
+	fall = {
+		"rbxassetid://616108001", -- Superhero Fall
+	},
+	climb = {
+		"rbxassetid://656114359", -- Ninja Climb
+	},
+	swim = {
+		"rbxassetid://616011509", -- Levitation Swim
+	},
+	swimidle = {
+		"rbxassetid://616012453", -- Levitation Swim Idle
+	},
+}
 
-	if ok and details and details.Items then
-		for _, item in ipairs(details.Items) do
-			if item.Type == "Asset" then
-				local gOk, objs = pcall(function()
-					return game:GetObjects("rbxassetid://" .. tostring(item.Id))
-				end)
-				if gOk and objs then
-					for _, obj in ipairs(objs) do
-						for _, anim in ipairs(obj:GetDescendants()) do
-							if anim:IsA("Animation") and anim.AnimationId ~= "" then
-								table.insert(bundleAnimIds, {
-									name = (anim.Parent and anim.Parent.Name:lower()) or anim.Name:lower(),
-									id = anim.AnimationId
-								})
-							end
-						end
-					end
-				end
-			end
-		end
-	end
-
-	return bundleAnimIds
-end
-
-local function applyFighterAnimation(enable)
+local function applyEpicAnimations(enable)
 	local character = player.Character
 	if not character then return end
 	local animateScript = character:FindFirstChild("Animate")
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if not animateScript or not humanoid then return end
 
+	-- Asegurar que el personaje pueda moverse libremente
+	humanoid.PlatformStand = false
+	humanoid.Sit = false
+
 	if enable then
-		local ids = fetchFighterBundleAnimations()
-		for _, desc in ipairs(animateScript:GetDescendants()) do
-			if desc:IsA("Animation") then
-				if not originalAnims[desc] then
-					originalAnims[desc] = desc.AnimationId
-				end
-				local folderName = desc.Parent and desc.Parent.Name:lower() or ""
-				for _, entry in ipairs(ids) do
-					if entry.name ~= "" and (folderName:find(entry.name) or entry.name:find(folderName)) then
-						desc.AnimationId = entry.id
-						break
+		for _, child in ipairs(animateScript:GetDescendants()) do
+			if child:IsA("Animation") and not originalAnims[child] then
+				originalAnims[child] = child.AnimationId
+			end
+		end
+
+		for folderName, idList in pairs(EPIC_ANIM_IDS) do
+			local folder = animateScript:FindFirstChild(folderName)
+			if folder then
+				local idx = 1
+				for _, animObj in ipairs(folder:GetChildren()) do
+					if animObj:IsA("Animation") then
+						animObj.AnimationId = idList[idx] or idList[1]
+						idx = idx + 1
 					end
 				end
 			end
 		end
-
-		local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
-		if not fighterTrack then
-			local anim = Instance.new("Animation")
-			anim.AnimationId = (ids[1] and ids[1].id) or ("rbxassetid://" .. tostring(PUNCH_EMOTE_ID))
-			local ok, track = pcall(function()
-				return animator:LoadAnimation(anim)
-			end)
-			if ok and track then
-				track.Priority = Enum.AnimationPriority.Action4
-				track.Looped = true
-				fighterTrack = track
-			end
-		end
-
-		if fighterTrack and not fighterTrack.IsPlaying then
-			pcall(function()
-				fighterTrack:Play(0.1)
-			end)
-		end
 	else
-		if fighterTrack and fighterTrack.IsPlaying then
-			pcall(function()
-				fighterTrack:Stop(0.1)
-			end)
-		end
 		for animObj, oldId in pairs(originalAnims) do
 			if animObj and animObj.Parent then
 				animObj.AnimationId = oldId
 			end
 		end
 	end
+
+	-- Reiniciar animaciones activas para aplicar los cambios al instante
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if animator then
+		for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
+			track:Stop()
+		end
+	end
+
+	-- Forzar recarga del script Animate
+	animateScript.Disabled = true
+	task.wait()
+	animateScript.Disabled = false
 end
 
-FighterBtn.MouseButton1Click:Connect(function()
-	fighterEnabled = not fighterEnabled
-	if fighterEnabled then
-		FighterBtn.Text = "Fighter Anim: ON"
-		FighterBtn.TextColor3 = Color3.fromRGB(0, 255, 120)
+EpicAnimBtn.MouseButton1Click:Connect(function()
+	epicAnimActive = not epicAnimActive
+	if epicAnimActive then
+		EpicAnimBtn.Text = "Anim. Épicas: ON"
+		EpicAnimBtn.TextColor3 = Color3.fromRGB(0, 255, 120)
 	else
-		FighterBtn.Text = "Fighter Anim: OFF"
-		FighterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		EpicAnimBtn.Text = "Anim. Épicas: OFF"
+		EpicAnimBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 	end
-	applyFighterAnimation(fighterEnabled)
-end)
-
-player.CharacterAdded:Connect(function()
-	fighterTrack = nil
-	table.clear(originalAnims)
-	if fighterEnabled then
-		task.wait(0.5)
-		applyFighterAnimation(true)
-	end
+	applyEpicAnimations(epicAnimActive)
 end)
 
 -- ==========================================
--- 3. CÍRCULO ANIMADO + VELOCIDAD
+-- 3. CÍRCULO ANIMADO + GIRO + CONTROL DE VELOCIDAD
 -- ==========================================
 local circleCenter = nil
 local currentAngle = 0
@@ -405,107 +445,145 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 
 -- ==========================================
--- 4. SELECTOR DE JUGADORES DEL SERVIDOR + TP
+-- 4. BLACK HOLE (AURA DE OBJETOS DESANCLADOS) + SLIDER
 -- ==========================================
-local selectedUser = nil
-local savedUser = nil
+local trackedParts = {} -- [BasePart] = { angleOffset = number, heightOffset = number, origCollide = bool }
+local bhAngle = 0
 
-local function updateStatusText()
-	local selName = (selectedUser and selectedUser.Parent) and selectedUser.Name or "Ninguno"
-	local savName = (savedUser and savedUser.Parent) and savedUser.Name or "--"
-	StatusLabel.Text = "Sel: " .. selName .. " | Guardado: " .. savName
+local function isValidOrbitPart(part)
+	if not part:IsA("BasePart") or part:IsA("Terrain") then
+		return false
+	end
+	if part.Anchored then
+		return false
+	end
+	local character = player.Character
+	if character and part:IsDescendantOf(character) then
+		return false
+	end
+	-- Ignorar partes que pertenecen a otros personajes/NPCs
+	local model = part:FindFirstAncestorOfClass("Model")
+	if model and model:FindFirstChildOfClass("Humanoid") then
+		return false
+	end
+	return true
+end
 
-	if savedUser and savedUser.Parent then
-		SaveUserBtn.Text = "Guardado: " .. savedUser.Name
-		SaveUserBtn.TextColor3 = Color3.fromRGB(0, 255, 140)
+local function refreshBlackHoleParts()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if isValidOrbitPart(obj) and not trackedParts[obj] then
+			trackedParts[obj] = {
+				angleOffset = math.random() * math.pi * 2,
+				heightOffset = (math.random() - 0.5) * 4,
+				origCollide = obj.CanCollide,
+			}
+			obj.CanCollide = false
+		end
+	end
+end
+
+local function clearBlackHoleParts()
+	for part, data in pairs(trackedParts) do
+		if part and part.Parent then
+			part.CanCollide = data.origCollide
+			part.AssemblyLinearVelocity = Vector3.zero
+			part.AssemblyAngularVelocity = Vector3.zero
+		end
+	end
+	table.clear(trackedParts)
+end
+
+workspace.DescendantAdded:Connect(function(desc)
+	if blackHoleActive and isValidOrbitPart(desc) then
+		trackedParts[desc] = {
+			angleOffset = math.random() * math.pi * 2,
+			heightOffset = (math.random() - 0.5) * 4,
+			origCollide = desc.CanCollide,
+		}
+		desc.CanCollide = false
+	end
+end)
+
+BlackHoleBtn.MouseButton1Click:Connect(function()
+	blackHoleActive = not blackHoleActive
+	if blackHoleActive then
+		BlackHoleBtn.Text = "Black Hole: ON"
+		BlackHoleBtn.TextColor3 = Color3.fromRGB(190, 120, 255)
+		refreshBlackHoleParts()
 	else
-		SaveUserBtn.Text = "Guardar Usuario: NO"
-		SaveUserBtn.TextColor3 = Color3.fromRGB(255, 210, 90)
+		BlackHoleBtn.Text = "Black Hole: OFF"
+		BlackHoleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		clearBlackHoleParts()
+	end
+end)
+
+-- Lógica del Slider de Velocidad del Black Hole
+local draggingSlider = false
+
+local function updateSliderFromInput(inputPositionX)
+	local trackPos = SliderTrack.AbsolutePosition.X
+	local trackSize = SliderTrack.AbsoluteSize.X
+	if trackSize <= 0 then return end
+
+	local alpha = math.clamp((inputPositionX - trackPos) / trackSize, 0, 1)
+	bhSpeed = math.floor(bhMinSpeed + (bhMaxSpeed - bhMinSpeed) * alpha + 0.5)
+
+	local visualAlpha = (bhSpeed - bhMinSpeed) / (bhMaxSpeed - bhMinSpeed)
+	SliderFill.Size = UDim2.new(visualAlpha, 0, 1, 0)
+	SliderKnob.Position = UDim2.new(visualAlpha, -7, 0.5, -10)
+	BHSpeedLabel.Text = "Vel. Black Hole: " .. tostring(bhSpeed)
+end
+
+local function startSliderDrag(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		draggingSlider = true
+		Frame.Draggable = false -- Evita mover la ventana al arrastrar la barra
+		updateSliderFromInput(input.Position.X)
 	end
 end
 
-local function rebuildPlayerList()
-	for _, child in ipairs(PlayerListFrame:GetChildren()) do
-		if child:IsA("TextButton") then
-			child:Destroy()
-		end
+SliderKnob.InputBegan:Connect(startSliderDrag)
+SliderTrack.InputBegan:Connect(startSliderDrag)
+
+UserInputService.InputChanged:Connect(function(input)
+	if draggingSlider and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		updateSliderFromInput(input.Position.X)
 	end
+end)
 
-	local count = 0
-	for _, plr in ipairs(Players:GetPlayers()) do
-		if plr ~= player then
-			count = count + 1
-			local itemBtn = Instance.new("TextButton")
-			itemBtn.Size = UDim2.new(1, -8, 0, 24)
-			itemBtn.Font = Enum.Font.SourceSansBold
-			itemBtn.TextSize = 14
-			itemBtn.BorderSizePixel = 1
-			itemBtn.BorderColor3 = Color3.fromRGB(180, 180, 180)
-			itemBtn.Text = plr.DisplayName .. " (@" .. plr.Name .. ")"
-
-			if selectedUser == plr then
-				itemBtn.BackgroundColor3 = Color3.fromRGB(30, 90, 50)
-				itemBtn.TextColor3 = Color3.fromRGB(140, 255, 170)
-			else
-				itemBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
-				itemBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
-			end
-
-			itemBtn.Parent = PlayerListFrame
-
-			itemBtn.MouseButton1Click:Connect(function()
-				selectedUser = plr
-				rebuildPlayerList()
-				updateStatusText()
-			end)
-		end
+UserInputService.InputEnded:Connect(function(input)
+	if draggingSlider and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+		draggingSlider = false
+		Frame.Draggable = true
 	end
+end)
 
-	PlayerListFrame.CanvasSize = UDim2.new(0, 0, 0, count * 27)
-end
+-- Bucle de órbita del Black Hole
+RunService.Heartbeat:Connect(function(dt)
+	if not blackHoleActive then return end
 
-SaveUserBtn.MouseButton1Click:Connect(function()
-	if selectedUser and selectedUser.Parent then
-		if savedUser == selectedUser then
-			savedUser = nil
+	local character = player.Character
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+
+	bhAngle = bhAngle + (bhSpeed * dt)
+	local center = hrp.Position
+
+	for part, data in pairs(trackedParts) do
+		if not part or not part.Parent or part.Anchored then
+			trackedParts[part] = nil
 		else
-			savedUser = selectedUser
+			local angle = bhAngle + data.angleOffset
+			local waveY = math.sin(angle * 2) * 1.5 + data.heightOffset
+			local targetPos = center + Vector3.new(
+				math.cos(angle) * bhRadius,
+				waveY,
+				math.sin(angle) * bhRadius
+			)
+
+			local delta = targetPos - part.Position
+			part.AssemblyLinearVelocity = delta * math.max(8, bhSpeed * 1.5)
+			part.AssemblyAngularVelocity = Vector3.new(bhSpeed, bhSpeed, 0)
 		end
-	elseif savedUser then
-		savedUser = nil
-	end
-	updateStatusText()
-end)
-
-TpBtn.MouseButton1Click:Connect(function()
-	local target = savedUser or selectedUser
-	if not target or not target.Parent then return end
-
-	local targetChar = target.Character
-	local targetRoot = targetChar and (targetChar:FindFirstChild("HumanoidRootPart") or targetChar:FindFirstChild("Torso") or targetChar:FindFirstChild("UpperTorso"))
-	local myChar = player.Character
-	local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar:FindFirstChild("Torso") or myChar:FindFirstChild("UpperTorso"))
-
-	if targetRoot and myRoot then
-		myRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, 3)
 	end
 end)
-
-Players.PlayerAdded:Connect(function()
-	rebuildPlayerList()
-	updateStatusText()
-end)
-
-Players.PlayerRemoving:Connect(function(plr)
-	if selectedUser == plr then
-		selectedUser = nil
-	end
-	if savedUser == plr then
-		savedUser = nil
-	end
-	rebuildPlayerList()
-	updateStatusText()
-end)
-
-rebuildPlayerList()
-updateStatusText()
