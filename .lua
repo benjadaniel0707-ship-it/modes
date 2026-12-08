@@ -226,4 +226,72 @@ local function control(label, y, get, set, step, min, max, onChange)
 end
 
 control("Velocidad", 112, function() return speed end, function(v) speed = v end, 0.5, 0.5, 20)
-control("Altura",
+control("Altura", 150, function() return height end, function(v) height = v end, 0.5, -3, 10)
+control("Copias c/u", 188, function() return copies end, function(v) copies = v end, 1, 1, 10, function()
+    if enabled then buildHats() end
+end)
+
+local hint = Instance.new("TextLabel", body)
+hint.Size = UDim2.new(1, -20, 0, 40)
+hint.Position = UDim2.fromOffset(10, 236)
+hint.BackgroundTransparency = 1
+hint.Text = "Colombia · México · Argentina\nGiran como aura a tu alrededor"
+hint.TextColor3 = Color3.fromRGB(180, 180, 200)
+hint.Font = Enum.Font.Gotham
+hint.TextSize = 11
+
+-- Arrastrar menú desde el título
+local dragging, dragStart, startPos
+title.InputBegan:Connect(function(i)
+    if isPress(i) then dragging, dragStart, startPos = true, i.Position, frame.Position end
+end)
+UIS.InputChanged:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch then
+        if sliding then
+            setFromX(i.Position.X)
+        elseif dragging then
+            local d = i.Position - dragStart
+            frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+        end
+    end
+end)
+UIS.InputEnded:Connect(function(i)
+    if isPress(i) then dragging = false; sliding = false end
+end)
+
+-- ================= Cargar sombreros (después del GUI) =================
+local function loadHat(id)
+    local ok, res = pcall(function() return game:GetObjects("rbxassetid://" .. id) end)
+    if not ok or not res or not res[1] then return nil end
+    local obj = res[1]
+    local handle = obj:IsA("Accessory") and obj:FindFirstChild("Handle") or obj:FindFirstChildWhichIsA("BasePart", true)
+    if not handle then return nil end
+    local part = handle:Clone()
+    for _, d in ipairs(part:GetDescendants()) do
+        if d:IsA("Weld") or d:IsA("WeldConstraint") or d:IsA("Attachment") or d:IsA("Script") or d:IsA("LocalScript") then
+            d:Destroy()
+        end
+    end
+    part.Anchored = true
+    part.CanCollide = false
+    part.CanTouch = false
+    part.CanQuery = false
+    part.Massless = true
+    obj:Destroy()
+    return part
+end
+
+task.spawn(function()
+    local loaded = 0
+    for name, id in pairs(IDS) do
+        local p = loadHat(id)
+        if p then templates[name] = p; loaded += 1 end
+    end
+    if loaded > 0 then
+        status.Text = "✅ " .. loaded .. "/3 sombreros listos"
+        status.TextColor3 = Color3.fromRGB(120, 255, 150)
+    else
+        status.Text = "❌ No cargó ningún sombrero"
+        status.TextColor3 = Color3.fromRGB(255, 110, 110)
+    end
+end)
