@@ -24,8 +24,8 @@ local Frame = Instance.new("Frame")
 Frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 Frame.BorderColor3 = Color3.fromRGB(255, 255, 255)
 Frame.BorderSizePixel = 2
-Frame.Position = UDim2.new(0.32, 0, 0.22, 0)
-Frame.Size = UDim2.new(0, 220, 0, 355)
+Frame.Position = UDim2.new(0.32, 0, 0.2, 0)
+Frame.Size = UDim2.new(0, 230, 0, 405)
 Frame.Active = true
 Frame.Draggable = true
 Frame.Parent = ScreenGui
@@ -35,41 +35,54 @@ Title.BackgroundTransparency = 1
 Title.Position = UDim2.new(0, 0, 0, 4)
 Title.Size = UDim2.new(1, 0, 0, 26)
 Title.Font = Enum.Font.SourceSansBold
-Title.Text = "Touch Fling & TP"
+Title.Text = "Fling, Anims & TP"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.TextSize = 20
 Title.Parent = Frame
 
--- 1. Botón Touch Fling (activa Street Fighter al tocar y lo detiene al soltar)
+-- 1. Botón Touch Fling (independiente)
 local FlingBtn = Instance.new("TextButton")
 FlingBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 FlingBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
 FlingBtn.BorderSizePixel = 1
-FlingBtn.Position = UDim2.new(0.06, 0, 0, 34)
-FlingBtn.Size = UDim2.new(0.88, 0, 0, 32)
+FlingBtn.Position = UDim2.new(0.05, 0, 0, 34)
+FlingBtn.Size = UDim2.new(0.9, 0, 0, 30)
 FlingBtn.Font = Enum.Font.SourceSansBold
-FlingBtn.Text = "Fling + Fighter: OFF"
+FlingBtn.Text = "Touch Fling: OFF"
 FlingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-FlingBtn.TextSize = 17
+FlingBtn.TextSize = 16
 FlingBtn.Parent = Frame
 
--- 2. Botón Círculo Animado
+-- 2. Botón Fighter Anim (independiente)
+local FighterBtn = Instance.new("TextButton")
+FighterBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+FighterBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+FighterBtn.BorderSizePixel = 1
+FighterBtn.Position = UDim2.new(0.05, 0, 0, 68)
+FighterBtn.Size = UDim2.new(0.9, 0, 0, 30)
+FighterBtn.Font = Enum.Font.SourceSansBold
+FighterBtn.Text = "Fighter Anim: OFF"
+FighterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+FighterBtn.TextSize = 16
+FighterBtn.Parent = Frame
+
+-- 3. Círculo Animado + Velocidad
 local CircleBtn = Instance.new("TextButton")
 CircleBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 CircleBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
 CircleBtn.BorderSizePixel = 1
-CircleBtn.Position = UDim2.new(0.06, 0, 0, 72)
-CircleBtn.Size = UDim2.new(0.88, 0, 0, 32)
+CircleBtn.Position = UDim2.new(0.05, 0, 0, 102)
+CircleBtn.Size = UDim2.new(0.9, 0, 0, 30)
 CircleBtn.Font = Enum.Font.SourceSansBold
 CircleBtn.Text = "Círculo: OFF"
 CircleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CircleBtn.TextSize = 17
+CircleBtn.TextSize = 16
 CircleBtn.Parent = Frame
 
 local SpeedLabel = Instance.new("TextLabel")
 SpeedLabel.BackgroundTransparency = 1
-SpeedLabel.Position = UDim2.new(0.06, 0, 0, 106)
-SpeedLabel.Size = UDim2.new(0.88, 0, 0, 20)
+SpeedLabel.Position = UDim2.new(0.05, 0, 0, 134)
+SpeedLabel.Size = UDim2.new(0.9, 0, 0, 18)
 SpeedLabel.Font = Enum.Font.SourceSans
 SpeedLabel.Text = "Vel. Círculo: 5"
 SpeedLabel.TextColor3 = Color3.fromRGB(210, 210, 210)
@@ -80,8 +93,8 @@ local MinusBtn = Instance.new("TextButton")
 MinusBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 MinusBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
 MinusBtn.BorderSizePixel = 1
-MinusBtn.Position = UDim2.new(0.06, 0, 0, 128)
-MinusBtn.Size = UDim2.new(0.42, 0, 0, 26)
+MinusBtn.Position = UDim2.new(0.05, 0, 0, 154)
+MinusBtn.Size = UDim2.new(0.43, 0, 0, 24)
 MinusBtn.Font = Enum.Font.SourceSansBold
 MinusBtn.Text = "- Vel"
 MinusBtn.TextColor3 = Color3.fromRGB(255, 110, 110)
@@ -92,76 +105,79 @@ local PlusBtn = Instance.new("TextButton")
 PlusBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 PlusBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
 PlusBtn.BorderSizePixel = 1
-PlusBtn.Position = UDim2.new(0.52, 0, 0, 128)
-PlusBtn.Size = UDim2.new(0.42, 0, 0, 26)
+PlusBtn.Position = UDim2.new(0.52, 0, 0, 154)
+PlusBtn.Size = UDim2.new(0.43, 0, 0, 24)
 PlusBtn.Font = Enum.Font.SourceSansBold
 PlusBtn.Text = "+ Vel"
 PlusBtn.TextColor3 = Color3.fromRGB(110, 255, 110)
 PlusBtn.TextSize = 15
 PlusBtn.Parent = Frame
 
--- 3. Sección TP USERS + Guardar Objetivo
-local TpTitle = Instance.new("TextLabel")
-TpTitle.BackgroundTransparency = 1
-TpTitle.Position = UDim2.new(0.06, 0, 0, 160)
-TpTitle.Size = UDim2.new(0.88, 0, 0, 20)
-TpTitle.Font = Enum.Font.SourceSansBold
-TpTitle.Text = "TP USERS (Objetivo)"
-TpTitle.TextColor3 = Color3.fromRGB(120, 200, 255)
-TpTitle.TextSize = 16
-TpTitle.Parent = Frame
+-- 4. Selector de Jugadores del Servidor + Guardar + TP
+local TpLabel = Instance.new("TextLabel")
+TpLabel.BackgroundTransparency = 1
+TpLabel.Position = UDim2.new(0.05, 0, 0, 184)
+TpLabel.Size = UDim2.new(0.9, 0, 0, 18)
+TpLabel.Font = Enum.Font.SourceSansBold
+TpLabel.Text = "JUGADORES EN SERVIDOR"
+TpLabel.TextColor3 = Color3.fromRGB(120, 200, 255)
+TpLabel.TextSize = 15
+TpLabel.Parent = Frame
 
-local TargetSelectBtn = Instance.new("TextButton")
-TargetSelectBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-TargetSelectBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
-TargetSelectBtn.BorderSizePixel = 1
-TargetSelectBtn.Position = UDim2.new(0.06, 0, 0, 182)
-TargetSelectBtn.Size = UDim2.new(0.88, 0, 0, 28)
-TargetSelectBtn.Font = Enum.Font.SourceSansBold
-TargetSelectBtn.Text = "Elegir: --"
-TargetSelectBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-TargetSelectBtn.TextSize = 15
-TargetSelectBtn.Parent = Frame
+local PlayerListFrame = Instance.new("ScrollingFrame")
+PlayerListFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+PlayerListFrame.BorderColor3 = Color3.fromRGB(255, 255, 255)
+PlayerListFrame.BorderSizePixel = 1
+PlayerListFrame.Position = UDim2.new(0.05, 0, 0, 204)
+PlayerListFrame.Size = UDim2.new(0.9, 0, 0, 96)
+PlayerListFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+PlayerListFrame.ScrollBarThickness = 5
+PlayerListFrame.Parent = Frame
 
-local SaveTargetBtn = Instance.new("TextButton")
-SaveTargetBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-SaveTargetBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
-SaveTargetBtn.BorderSizePixel = 1
-SaveTargetBtn.Position = UDim2.new(0.06, 0, 0, 214)
-SaveTargetBtn.Size = UDim2.new(0.88, 0, 0, 28)
-SaveTargetBtn.Font = Enum.Font.SourceSansBold
-SaveTargetBtn.Text = "Guardar Usuario: NO"
-SaveTargetBtn.TextColor3 = Color3.fromRGB(255, 210, 90)
-SaveTargetBtn.TextSize = 15
-SaveTargetBtn.Parent = Frame
+local ListLayout = Instance.new("UIListLayout")
+ListLayout.Padding = UDim.new(0, 3)
+ListLayout.SortOrder = Enum.SortOrder.Name
+ListLayout.Parent = PlayerListFrame
 
-local TpUsersBtn = Instance.new("TextButton")
-TpUsersBtn.BackgroundColor3 = Color3.fromRGB(25, 45, 70)
-TpUsersBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
-TpUsersBtn.BorderSizePixel = 1
-TpUsersBtn.Position = UDim2.new(0.06, 0, 0, 248)
-TpUsersBtn.Size = UDim2.new(0.88, 0, 0, 34)
-TpUsersBtn.Font = Enum.Font.SourceSansBold
-TpUsersBtn.Text = "TP USERS"
-TpUsersBtn.TextColor3 = Color3.fromRGB(130, 220, 255)
-TpUsersBtn.TextSize = 18
-TpUsersBtn.Parent = Frame
+local SaveUserBtn = Instance.new("TextButton")
+SaveUserBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+SaveUserBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+SaveUserBtn.BorderSizePixel = 1
+SaveUserBtn.Position = UDim2.new(0.05, 0, 0, 306)
+SaveUserBtn.Size = UDim2.new(0.9, 0, 0, 28)
+SaveUserBtn.Font = Enum.Font.SourceSansBold
+SaveUserBtn.Text = "Guardar Usuario: NO"
+SaveUserBtn.TextColor3 = Color3.fromRGB(255, 210, 90)
+SaveUserBtn.TextSize = 15
+SaveUserBtn.Parent = Frame
 
-local SavedInfoLabel = Instance.new("TextLabel")
-SavedInfoLabel.BackgroundTransparency = 1
-SavedInfoLabel.Position = UDim2.new(0.06, 0, 0, 286)
-SavedInfoLabel.Size = UDim2.new(0.88, 0, 0, 58)
-SavedInfoLabel.Font = Enum.Font.SourceSans
-SavedInfoLabel.TextWrapped = true
-SavedInfoLabel.Text = "Guardado: Ninguno\nTocá 'Elegir' para rotar jugadores."
-SavedInfoLabel.TextColor3 = Color3.fromRGB(190, 190, 190)
-SavedInfoLabel.TextSize = 14
-SavedInfoLabel.Parent = Frame
+local TpBtn = Instance.new("TextButton")
+TpBtn.BackgroundColor3 = Color3.fromRGB(25, 50, 80)
+TpBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+TpBtn.BorderSizePixel = 1
+TpBtn.Position = UDim2.new(0.05, 0, 0, 340)
+TpBtn.Size = UDim2.new(0.9, 0, 0, 32)
+TpBtn.Font = Enum.Font.SourceSansBold
+TpBtn.Text = "TP AL USUARIO"
+TpBtn.TextColor3 = Color3.fromRGB(130, 225, 255)
+TpBtn.TextSize = 17
+TpBtn.Parent = Frame
+
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Position = UDim2.new(0.05, 0, 0, 375)
+StatusLabel.Size = UDim2.new(0.9, 0, 0, 24)
+StatusLabel.Font = Enum.Font.SourceSans
+StatusLabel.Text = "Seleccionado: Ninguno | Guardado: --"
+StatusLabel.TextColor3 = Color3.fromRGB(190, 190, 190)
+StatusLabel.TextSize = 13
+StatusLabel.Parent = Frame
 
 -- ==========================================
 -- VARIABLES DE ESTADO
 -- ==========================================
 local hiddenfling = false
+local fighterEnabled = false
 local circleActive = false
 local circleSpeed = 5
 local circleRadius = 6
@@ -169,14 +185,12 @@ local circleRadius = 6
 local FIGHTER_BUNDLE_ID = 69741434336769
 local PUNCH_EMOTE_ID = 126531727201167
 
-local isTouchingTarget = false
-local lastTouchTick = 0
 local fighterTrack = nil
 local originalAnims = {}
 local bundleAnimIds = {}
 
 -- ==========================================
--- 1. CARGA Y CONTROL DEL PACK STREET FIGHTER AL TOCAR
+-- 1. TOUCH FLING (APARTE)
 -- ==========================================
 if not ReplicatedStorage:FindFirstChild("juisdfj0i32i0eidsuf0iok") then
 	local detection = Instance.new("Decal")
@@ -184,6 +198,46 @@ if not ReplicatedStorage:FindFirstChild("juisdfj0i32i0eidsuf0iok") then
 	detection.Parent = ReplicatedStorage
 end
 
+FlingBtn.MouseButton1Click:Connect(function()
+	hiddenfling = not hiddenfling
+	if hiddenfling then
+		FlingBtn.Text = "Touch Fling: ON"
+		FlingBtn.TextColor3 = Color3.fromRGB(0, 255, 120)
+	else
+		FlingBtn.Text = "Touch Fling: OFF"
+		FlingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	end
+end)
+
+task.spawn(function()
+	local movel = 0.1
+	while ScreenGui.Parent do
+		RunService.Heartbeat:Wait()
+		if hiddenfling then
+			local character = player.Character
+			local hrp = character and character:FindFirstChild("HumanoidRootPart")
+			if hrp then
+				local vel = hrp.AssemblyLinearVelocity
+				hrp.AssemblyLinearVelocity = vel * 10000 + Vector3.new(0, 10000, 0)
+
+				RunService.RenderStepped:Wait()
+				if hiddenfling and hrp.Parent then
+					hrp.AssemblyLinearVelocity = vel
+				end
+
+				RunService.Stepped:Wait()
+				if hiddenfling and hrp.Parent then
+					hrp.AssemblyLinearVelocity = vel + Vector3.new(0, movel, 0)
+					movel = -movel
+				end
+			end
+		end
+	end
+end)
+
+-- ==========================================
+-- 2. ANIMACIÓN FIGHTER (APARTE)
+-- ==========================================
 local function fetchFighterBundleAnimations()
 	if #bundleAnimIds > 0 then return bundleAnimIds end
 
@@ -216,14 +270,14 @@ local function fetchFighterBundleAnimations()
 	return bundleAnimIds
 end
 
-local function setFighterPackState(active)
+local function applyFighterAnimation(enable)
 	local character = player.Character
 	if not character then return end
 	local animateScript = character:FindFirstChild("Animate")
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if not animateScript or not humanoid then return end
 
-	if active then
+	if enable then
 		local ids = fetchFighterBundleAnimations()
 		for _, desc in ipairs(animateScript:GetDescendants()) do
 			if desc:IsA("Animation") then
@@ -240,12 +294,10 @@ local function setFighterPackState(active)
 			end
 		end
 
-		-- Reproducir animación de combate si está disponible
 		local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
 		if not fighterTrack then
 			local anim = Instance.new("Animation")
-			local chosenId = (ids[1] and ids[1].id) or ("rbxassetid://" .. tostring(PUNCH_EMOTE_ID))
-			anim.AnimationId = chosenId
+			anim.AnimationId = (ids[1] and ids[1].id) or ("rbxassetid://" .. tostring(PUNCH_EMOTE_ID))
 			local ok, track = pcall(function()
 				return animator:LoadAnimation(anim)
 			end)
@@ -262,153 +314,42 @@ local function setFighterPackState(active)
 			end)
 		end
 	else
-		-- Detener pista activa al dejar de tocar o desactivar fling
 		if fighterTrack and fighterTrack.IsPlaying then
 			pcall(function()
 				fighterTrack:Stop(0.1)
 			end)
 		end
-
-		-- Restaurar animaciones originales del personaje
 		for animObj, oldId in pairs(originalAnims) do
 			if animObj and animObj.Parent then
 				animObj.AnimationId = oldId
 			end
 		end
 	end
+end
 
-	-- Reiniciar tracks en ejecución para que el cambio sea inmediato
-	local animator = humanoid:FindFirstChildOfClass("Animator")
-	if animator then
-		for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
-			if track ~= fighterTrack then
-				track:Stop(0.05)
-			end
-		end
+FighterBtn.MouseButton1Click:Connect(function()
+	fighterEnabled = not fighterEnabled
+	if fighterEnabled then
+		FighterBtn.Text = "Fighter Anim: ON"
+		FighterBtn.TextColor3 = Color3.fromRGB(0, 255, 120)
+	else
+		FighterBtn.Text = "Fighter Anim: OFF"
+		FighterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 	end
-end
+	applyFighterAnimation(fighterEnabled)
+end)
 
-local function bindCharacterTouch(character)
-	if not character then return end
-	local hrp = character:WaitForChild("HumanoidRootPart", 5)
-	if not hrp then return end
-
-	hrp.Touched:Connect(function(hit)
-		if not hiddenfling then return end
-		local model = hit:FindFirstAncestorOfClass("Model")
-		if model and model ~= character then
-			local targetHum = model:FindFirstChildOfClass("Humanoid")
-			local targetRoot = model:FindFirstChild("HumanoidRootPart")
-			if targetHum and targetHum.Health > 0 and targetRoot then
-				lastTouchTick = tick()
-				if not isTouchingTarget then
-					isTouchingTarget = true
-					setFighterPackState(true)
-				end
-			end
-		end
-	end)
-end
-
-if player.Character then
-	bindCharacterTouch(player.Character)
-end
-
-player.CharacterAdded:Connect(function(char)
-	isTouchingTarget = false
+player.CharacterAdded:Connect(function()
 	fighterTrack = nil
 	table.clear(originalAnims)
-	bindCharacterTouch(char)
-end)
-
--- Vigilancia continua: si dejás de tocar al jugador/personaje o apagás el fling, se detiene automáticamente
-task.spawn(function()
-	while ScreenGui.Parent do
-		RunService.Heartbeat:Wait()
-		if isTouchingTarget then
-			local character = player.Character
-			local hrp = character and character:FindFirstChild("HumanoidRootPart")
-			local stillNear = false
-
-			if hiddenfling and hrp and (tick() - lastTouchTick < 0.25) then
-				for _, otherPlayer in ipairs(Players:GetPlayers()) do
-					if otherPlayer ~= player and otherPlayer.Character then
-						local oRoot = otherPlayer.Character:FindFirstChild("HumanoidRootPart")
-						local oHum = otherPlayer.Character:FindFirstChildOfClass("Humanoid")
-						if oRoot and oHum and oHum.Health > 0 then
-							if (oRoot.Position - hrp.Position).Magnitude <= 6.5 then
-								stillNear = true
-								break
-							end
-						end
-					end
-				end
-				if not stillNear then
-					for _, obj in ipairs(workspace:GetDescendants()) do
-						if obj:IsA("Humanoid") and obj.Health > 0 and obj.Parent and obj.Parent ~= character then
-							local isPlayerChar = Players:GetPlayerFromCharacter(obj.Parent) ~= nil
-							if not isPlayerChar then
-								local npcRoot = obj.Parent:FindFirstChild("HumanoidRootPart") or obj.Parent.PrimaryPart
-								if npcRoot and (npcRoot.Position - hrp.Position).Magnitude <= 6.5 then
-									stillNear = true
-									break
-								end
-							end
-						end
-					end
-				end
-			end
-
-			if not stillNear then
-				isTouchingTarget = false
-				setFighterPackState(false)
-			end
-		end
-	end
-end)
-
-FlingBtn.MouseButton1Click:Connect(function()
-	hiddenfling = not hiddenfling
-	if hiddenfling then
-		FlingBtn.Text = "Fling + Fighter: ON"
-		FlingBtn.TextColor3 = Color3.fromRGB(0, 255, 120)
-	else
-		FlingBtn.Text = "Fling + Fighter: OFF"
-		FlingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-		isTouchingTarget = false
-		setFighterPackState(false)
-	end
-end)
-
--- Bucle principal del Fling
-task.spawn(function()
-	local movel = 0.1
-	while ScreenGui.Parent do
-		RunService.Heartbeat:Wait()
-		if hiddenfling then
-			local character = player.Character
-			local hrp = character and character:FindFirstChild("HumanoidRootPart")
-			if hrp then
-				local vel = hrp.AssemblyLinearVelocity
-				hrp.AssemblyLinearVelocity = vel * 10000 + Vector3.new(0, 10000, 0)
-
-				RunService.RenderStepped:Wait()
-				if hiddenfling and hrp.Parent then
-					hrp.AssemblyLinearVelocity = vel
-				end
-
-				RunService.Stepped:Wait()
-				if hiddenfling and hrp.Parent then
-					hrp.AssemblyLinearVelocity = vel + Vector3.new(0, movel, 0)
-					movel = -movel
-				end
-			end
-		end
+	if fighterEnabled then
+		task.wait(0.5)
+		applyFighterAnimation(true)
 	end
 end)
 
 -- ==========================================
--- 2. CÍRCULO ANIMADO + VELOCIDAD
+-- 3. CÍRCULO ANIMADO + VELOCIDAD
 -- ==========================================
 local circleCenter = nil
 local currentAngle = 0
@@ -464,101 +405,107 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 
 -- ==========================================
--- 3. TP USERS (CUALQUIER ZONA + GUARDAR USUARIO)
+-- 4. SELECTOR DE JUGADORES DEL SERVIDOR + TP
 -- ==========================================
-local selectedPlayer = nil
-local savedPlayer = nil
-local playerIndex = 0
+local selectedUser = nil
+local savedUser = nil
 
-local function getOtherPlayers()
-	local list = {}
-	for _, p in ipairs(Players:GetPlayers()) do
-		if p ~= player then
-			table.insert(list, p)
+local function updateStatusText()
+	local selName = (selectedUser and selectedUser.Parent) and selectedUser.Name or "Ninguno"
+	local savName = (savedUser and savedUser.Parent) and savedUser.Name or "--"
+	StatusLabel.Text = "Sel: " .. selName .. " | Guardado: " .. savName
+
+	if savedUser and savedUser.Parent then
+		SaveUserBtn.Text = "Guardado: " .. savedUser.Name
+		SaveUserBtn.TextColor3 = Color3.fromRGB(0, 255, 140)
+	else
+		SaveUserBtn.Text = "Guardar Usuario: NO"
+		SaveUserBtn.TextColor3 = Color3.fromRGB(255, 210, 90)
+	end
+end
+
+local function rebuildPlayerList()
+	for _, child in ipairs(PlayerListFrame:GetChildren()) do
+		if child:IsA("TextButton") then
+			child:Destroy()
 		end
 	end
-	return list
+
+	local count = 0
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= player then
+			count = count + 1
+			local itemBtn = Instance.new("TextButton")
+			itemBtn.Size = UDim2.new(1, -8, 0, 24)
+			itemBtn.Font = Enum.Font.SourceSansBold
+			itemBtn.TextSize = 14
+			itemBtn.BorderSizePixel = 1
+			itemBtn.BorderColor3 = Color3.fromRGB(180, 180, 180)
+			itemBtn.Text = plr.DisplayName .. " (@" .. plr.Name .. ")"
+
+			if selectedUser == plr then
+				itemBtn.BackgroundColor3 = Color3.fromRGB(30, 90, 50)
+				itemBtn.TextColor3 = Color3.fromRGB(140, 255, 170)
+			else
+				itemBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
+				itemBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
+			end
+
+			itemBtn.Parent = PlayerListFrame
+
+			itemBtn.MouseButton1Click:Connect(function()
+				selectedUser = plr
+				rebuildPlayerList()
+				updateStatusText()
+			end)
+		end
+	end
+
+	PlayerListFrame.CanvasSize = UDim2.new(0, 0, 0, count * 27)
 end
 
-local function refreshTpUi()
-	if selectedPlayer and selectedPlayer.Parent then
-		TargetSelectBtn.Text = "Elegir: " .. selectedPlayer.Name
-	else
-		TargetSelectBtn.Text = "Elegir: --"
-	end
-
-	if savedPlayer and savedPlayer.Parent then
-		SaveTargetBtn.Text = "Guardado: " .. savedPlayer.Name .. " (FIJO)"
-		SaveTargetBtn.TextColor3 = Color3.fromRGB(0, 255, 140)
-		SavedInfoLabel.Text = "Objetivo guardado: " .. savedPlayer.Name .. "\nPodés hacer TP las veces que quieras."
-	else
-		SaveTargetBtn.Text = "Guardar Usuario: NO"
-		SaveTargetBtn.TextColor3 = Color3.fromRGB(255, 210, 90)
-		SavedInfoLabel.Text = "Guardado: Ninguno\nTocá 'Elegir' para rotar jugadores."
-	end
-end
-
-TargetSelectBtn.MouseButton1Click:Connect(function()
-	local others = getOtherPlayers()
-	if #others == 0 then
-		selectedPlayer = nil
-		refreshTpUi()
-		return
-	end
-	playerIndex = (playerIndex % #others) + 1
-	selectedPlayer = others[playerIndex]
-	refreshTpUi()
-end)
-
-SaveTargetBtn.MouseButton1Click:Connect(function()
-	if savedPlayer then
-		-- Si ya había uno guardado, permite alternar o guardar el seleccionado actual
-		if selectedPlayer and selectedPlayer ~= savedPlayer then
-			savedPlayer = selectedPlayer
+SaveUserBtn.MouseButton1Click:Connect(function()
+	if selectedUser and selectedUser.Parent then
+		if savedUser == selectedUser then
+			savedUser = nil
 		else
-			savedPlayer = nil
+			savedUser = selectedUser
 		end
-	elseif selectedPlayer then
-		savedPlayer = selectedPlayer
+	elseif savedUser then
+		savedUser = nil
 	end
-	refreshTpUi()
+	updateStatusText()
 end)
 
-local function teleportToPlayer(target)
+TpBtn.MouseButton1Click:Connect(function()
+	local target = savedUser or selectedUser
 	if not target or not target.Parent then return end
+
 	local targetChar = target.Character
 	local targetRoot = targetChar and (targetChar:FindFirstChild("HumanoidRootPart") or targetChar:FindFirstChild("Torso") or targetChar:FindFirstChild("UpperTorso"))
 	local myChar = player.Character
 	local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar:FindFirstChild("Torso") or myChar:FindFirstChild("UpperTorso"))
 
 	if targetRoot and myRoot then
-		-- Coloca tu personaje justo detrás/al lado de su posición actual en cualquier zona
-		local destCFrame = targetRoot.CFrame * CFrame.new(0, 0, 3)
-		myRoot.CFrame = destCFrame
+		myRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, 3)
 	end
-end
-
-TpUsersBtn.MouseButton1Click:Connect(function()
-	-- Prioriza al usuario guardado; si no hay guardado, usa el seleccionado
-	local target = savedPlayer or selectedPlayer
-	if not target then
-		local others = getOtherPlayers()
-		if #others > 0 then
-			playerIndex = (playerIndex % #others) + 1
-			selectedPlayer = others[playerIndex]
-			target = selectedPlayer
-			refreshTpUi()
-		end
-	end
-	teleportToPlayer(target)
 end)
 
-Players.PlayerRemoving:Connect(function(leftPlayer)
-	if selectedPlayer == leftPlayer then
-		selectedPlayer = nil
-	end
-	if savedPlayer == leftPlayer then
-		savedPlayer = nil
-	end
-	refreshTpUi()
+Players.PlayerAdded:Connect(function()
+	rebuildPlayerList()
+	updateStatusText()
 end)
+
+Players.PlayerRemoving:Connect(function(plr)
+	if selectedUser == plr then
+		selectedUser = nil
+	end
+	if savedUser == plr then
+		savedUser = nil
+	end
+	rebuildPlayerList()
+	updateStatusText()
+end)
+
+rebuildPlayerList()
+updateStatusText()
